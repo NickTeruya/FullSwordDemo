@@ -1,6 +1,7 @@
 extends RigidBody3D
 
 const MOVE_FORCE: float = 20.0
+const SPRINT_MULTIPLIER: float = 2.0
 const DAMP_COEFF: float = 8.0
 const TURN_SPEED: float = 12.0
 
@@ -38,8 +39,8 @@ func _physics_process(delta: float) -> void:
 
 	if input_dir.length_squared() > 0.01:
 		var dir := input_dir.normalized()
-		apply_central_force(dir * MOVE_FORCE)
-		# atan2(-x, -z) maps movement direction to Y rotation where -Z = angle 0
+		var force := MOVE_FORCE * (SPRINT_MULTIPLIER if Input.is_physical_key_pressed(KEY_SHIFT) else 1.0)
+		apply_central_force(dir * force)
 		_facing_angle = atan2(dir.x, dir.z)
 
 	if _mesh:
