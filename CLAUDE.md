@@ -34,3 +34,20 @@ Focus: ragdoll/joint-based limb control, force-driven interactions, emergent phy
 ## When Stuck
 - State the constraint clearly before proposing a workaround
 - Prefer the simpler Godot-native solution over a clever custom one
+
+## Control Scheme
+- WASD — movement (implemented)
+- Mouse (always captured during play) — camera look and weapon swing direction
+- Left mouse held + mouse drag — wind up swing, weapon follows mouse
+- Left mouse released — execute swing, weapon becomes physics object on contact
+- Right mouse held — block/parry stance
+- Right mouse released after holding — push/shove
+- Q or Middle Mouse — snap camera behind character
+- Scroll wheel — camera zoom
+- Escape — release mouse cursor
+
+## Input Architecture
+- Mouse is always captured during gameplay — no visible cursor
+- Camera and weapon swing share mouse input but are on different axes
+- Never use right mouse button for camera orbit
+- Combat input is mouse-driven for skill expression — avoid button-press attacks
