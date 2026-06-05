@@ -1,0 +1,36 @@
+# Full Sword Demo - Project Context
+
+## Engine & Language
+- Godot 4 (not Godot 3 — reject any Godot 3 patterns or deprecated node names)
+- GDScript preferred over C#
+- Use strict type hints on all new scripts
+
+## Project Goal
+Physics-based melee combat prototype inspired by Half Sword.
+Focus: ragdoll/joint-based limb control, force-driven interactions, emergent physics behavior.
+
+## Current Scope (Prototype Phase)
+- One playable character with physics-driven body
+- Basic limb response to applied forces
+- Simple test environment (flat plane, maybe one obstacle)
+
+## Out of Scope Until Further Notice
+- UI / menus / HUD
+- Multiplayer / networking
+- Audio
+- Visual polish, particles, shaders
+- Enemy AI beyond placeholder
+
+## Conventions
+- One scene per major game object (character, environment, props)
+- Use signals for inter-node communication — avoid direct node references where possible
+- Physics objects use RigidBody3D or PhysicalBone3D — not CharacterBody
+- Keep scripts short and single-responsibility
+
+## Verification
+- After any change, tell me what to run/test in Godot and what "working" looks like
+- Do not claim success — show me what to look for
+
+## When Stuck
+- State the constraint clearly before proposing a workaround
+- Prefer the simpler Godot-native solution over a clever custom one
