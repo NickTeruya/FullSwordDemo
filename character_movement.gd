@@ -2,19 +2,24 @@ extends RigidBody3D
 
 const MOVE_FORCE: float = 20.0
 const DAMP_COEFF: float = 8.0
+const TURN_SPEED: float = 12.0
 
 @export var camera_pivot: Node3D
+
+var _mesh: Node3D
+var _facing_angle: float = 0.0
 
 func _ready() -> void:
 	if not camera_pivot:
 		camera_pivot = get_parent().get_node_or_null("CameraPivot")
+	_mesh = get_node_or_null("SuperheroMale")
+	if _mesh:
+		_facing_angle = _mesh.rotation.y
 
-func _physics_process(_delta: float) -> void:
-	print("physics running")
+func _physics_process(delta: float) -> void:
 	if not camera_pivot:
 		return
 
-	# CameraPivot has no pitch — its basis is already horizontal, no flattening needed
 	var forward := -camera_pivot.global_transform.basis.z
 	var right := camera_pivot.global_transform.basis.x
 
@@ -32,4 +37,10 @@ func _physics_process(_delta: float) -> void:
 	apply_central_force(-hvel * DAMP_COEFF)
 
 	if input_dir.length_squared() > 0.01:
-		apply_central_force(input_dir.normalized() * MOVE_FORCE)
+		var dir := input_dir.normalized()
+		apply_central_force(dir * MOVE_FORCE)
+		# atan2(-x, -z) maps movement direction to Y rotation where -Z = angle 0
+		_facing_angle = atan2(dir.x, dir.z)
+
+	if _mesh:
+		_mesh.rotation.y = lerp_angle(_mesh.rotation.y, _facing_angle, TURN_SPEED * delta)

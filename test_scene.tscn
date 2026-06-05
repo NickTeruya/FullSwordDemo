@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://camera_follow.gd" id="Script_1"]
 [ext_resource type="Script" path="res://character_movement.gd" id="Script_2"]
+[ext_resource type="PackedScene" uid="uid://njjixtibgmko" path="res://Characters/Superhero_Male_FullBody.gltf" id="PackedScene_1"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 
@@ -21,10 +22,6 @@ size = Vector3(20, 0.2, 20)
 size = Vector3(20, 0.2, 20)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
-radius = 0.35
-height = 1.8
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_1"]
 radius = 0.35
 height = 1.8
 
@@ -61,8 +58,8 @@ camera_pivot = NodePath("../CameraPivot")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Character"]
 shape = SubResource("CapsuleShape3D_1")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Character"]
-mesh = SubResource("CapsuleMesh_1")
+[node name="SuperheroMale" parent="Character" instance=ExtResource("PackedScene_1")]
+position = Vector3(0, -0.9, 0)
 
 [node name="CameraPivot" type="Node3D" parent="."]
 script = ExtResource("Script_1")
