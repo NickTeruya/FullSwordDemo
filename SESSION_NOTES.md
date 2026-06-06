@@ -1,5 +1,9 @@
 # Full Sword Demo — Session Notes
 
+Walkthrough: https://forum.godotengine.org/t/quaternius-humanoid-ragdoll-setup-walkthrough/133301
+Working reference repo (humanoid base): https://github.com/BoQsc/godot-demo-projects/tree/quaternius-ragdoll-walkthrough/3d/ragdoll_physics/characters_quaternius
+Working reference repo (with Human Base character): https://github.com/BoQsc/godot-demo-projects/tree/quanternius-ragdoll-walkthrough-human-base/3d/ragdoll_physics/characters_quaternius
+
 ## Session 1 (complete)
 **Outcome**: Working physics character with locomotion.
 
@@ -96,3 +100,30 @@ Decision criteria for engine switch:
   Unreal Engine (Half Sword is built in Unreal — gold standard for physics 
   melee)
 - Don't switch until we have data, not before
+
+## Session 3 — Engine Viability Validation
+
+**Goal:** Determine if Godot 4 is viable before re-attempting full ragdoll architecture.
+
+**Outcome:** ✅ Godot 4.6.3 ragdoll physics confirmed working on this machine.
+
+**What we did:**
+- Installed and ran official `godot-demo-projects/3d/ragdoll_physics/` demo
+- Spacebar spawns ragdolls; PhysicalBoneSimulator3D runs as expected
+- Settled bodies confirmed gravity, collision, and joint simulation all functional
+
+**Conclusion:** The Session 2 blocker is local to our setup, not an engine-wide
+regression. Unreal switch is off the table.
+
+**Hypothesis for next session:**
+The Quaternius walkthrough deletes a "Physical Bone root" helper bone that
+Godot auto-generates. Our Session 2 cleanup removed 31 finger/toe bones but
+may have missed this. Worth testing before full rebuild.
+
+**Next session plan:**
+1. Quick test: open Session 2 character, check for "Physical Bone root" 
+   under PhysicalBoneSimulator3D. Delete and retest.
+2. If that doesn't resolve it, follow Quaternius walkthrough end-to-end on 
+   a fresh scene. Build ragdoll-first, graft locomotion after.
+
+**References saved:** [3 URLs from above]
