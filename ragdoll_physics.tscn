@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://cjdn0ljnq03m4" path="res://textures/checker.png" id="1_kpc8n"]
 [ext_resource type="Script" uid="uid://c6a5cfiocb8up" path="res://ragdoll_physics.gd" id="1_sx4et"]
 [ext_resource type="LightmapGIData" uid="uid://baogxrf01hfvy" path="res://ragdoll_physics.lmbake" id="4_1hr0i"]
+[ext_resource type="PackedScene" uid="uid://cwqftbaptppxe" path="res://characters_quaternius/quaternius_ragdoll.tscn" id="5_opehl"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_kpc8n"]
 
@@ -178,3 +179,6 @@ Shift (Hold): Slow motion
 R: Reset simulation
 Right Mouse Button (Drag): Orbit camera
 Mouse wheel: Zoom"
+
+[node name="QuaterniusRagdoll" parent="." unique_id=1371072028 instance=ExtResource("5_opehl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.090506, 1.4542212, 1.9999973)

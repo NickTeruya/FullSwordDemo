@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cwqftbaptppxe"]
 
+[ext_resource type="Script" uid="uid://c7xe4moia6w5e" path="res://characters_quaternius/quaternius_ragdoll.gd" id="1_gtw43"]
 [ext_resource type="PackedScene" uid="uid://btyoook4ddbby" path="res://characters_quaternius/UAL1_Standard.glb" id="1_gtysi"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gtysi"]
@@ -83,6 +84,7 @@ radius = 0.05
 height = 0.1
 
 [node name="QuaterniusRagdoll" type="Node3D" unique_id=1371072028]
+script = ExtResource("1_gtw43")
 
 [node name="UAL1_Standard" parent="." unique_id=827773154 instance=ExtResource("1_gtysi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25802445, 0, 0.76355577)
