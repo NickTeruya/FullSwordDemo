@@ -2,13 +2,14 @@ extends RigidBody3D
 
 signal jumped
 signal landed
+signal crouched(is_crouching: bool)
 
 const MOVE_FORCE: float = 20.0
 const SPRINT_MULTIPLIER: float = 2.0
+const CROUCH_MULTIPLIER: float = 0.6
 const DAMP_COEFF: float = 8.0
 const TURN_SPEED: float = 12.0
 const JUMP_IMPULSE: float = 20.0
-# Ray from capsule center to just past the bottom hemisphere (radius 0.35, height 1.8 -> half = 0.9)
 const GROUND_RAY_LENGTH: float = 1.05
 
 @export var camera_pivot: Node3D
@@ -16,6 +17,7 @@ const GROUND_RAY_LENGTH: float = 1.05
 var _mesh: Node3D
 var _facing_angle: float = 0.0
 var _grounded: bool = false
+var _crouching: bool = false
 
 func _ready() -> void:
 	if not camera_pivot:
@@ -23,6 +25,16 @@ func _ready() -> void:
 	_mesh = get_node_or_null("SuperheroMale")
 	if _mesh:
 		_facing_angle = _mesh.rotation.y
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed:
+		print("[Input] key pressed -- keycode:", event.keycode,
+			" physical:", event.physical_keycode, " echo:", event.echo)
+	if event.is_action_pressed("crouch"):
+		print("[Input] CROUCH action fired -- grounded:", _grounded, " crouching:", _crouching)
+		if _grounded:
+			_crouching = not _crouching
+			crouched.emit(_crouching)
 
 func _physics_process(delta: float) -> void:
 	if not camera_pivot:
@@ -34,8 +46,8 @@ func _physics_process(delta: float) -> void:
 	if not was_grounded and _grounded:
 		landed.emit()
 
-	# Jump
-	if Input.is_action_just_pressed("jump") and _grounded:
+	# Jump — blocked while crouching
+	if Input.is_action_just_pressed("jump") and _grounded and not _crouching:
 		apply_central_impulse(Vector3.UP * JUMP_IMPULSE)
 		_grounded = false
 		jumped.emit()
@@ -58,8 +70,9 @@ func _physics_process(delta: float) -> void:
 
 	if input_dir.length_squared() > 0.01:
 		var dir := input_dir.normalized()
-		var force := MOVE_FORCE * (SPRINT_MULTIPLIER if Input.is_physical_key_pressed(KEY_SHIFT) else 1.0)
-		apply_central_force(dir * force)
+		var sprint := Input.is_physical_key_pressed(KEY_SHIFT) and not _crouching
+		var force_mult := CROUCH_MULTIPLIER if _crouching else (SPRINT_MULTIPLIER if sprint else 1.0)
+		apply_central_force(dir * MOVE_FORCE * force_mult)
 		_facing_angle = atan2(dir.x, dir.z)
 
 	if _mesh:
