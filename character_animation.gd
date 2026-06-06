@@ -130,6 +130,9 @@ func _on_animation_finished(anim_name: StringName) -> void:
 		_jump_state = JumpState.GROUND
 
 func _play(anim_name: String) -> void:
+	if not _player.has_animation(anim_name):
+		print("[Anim] NOT FOUND: '", anim_name, "' -- available: ", _player.get_animation_list())
+		return
 	print("[Anim] >>> play: ", anim_name)
 	_player.play(anim_name, 0.2)
 	_current = anim_name

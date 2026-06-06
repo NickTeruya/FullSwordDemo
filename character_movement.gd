@@ -18,6 +18,7 @@ var _mesh: Node3D
 var _facing_angle: float = 0.0
 var _grounded: bool = false
 var _crouching: bool = false
+var _test_hit_fired: bool = false # TEMP: ragdoll test — remove before shipping
 
 func _ready() -> void:
 	if not camera_pivot:
@@ -77,6 +78,22 @@ func _physics_process(delta: float) -> void:
 
 	if _mesh:
 		_mesh.rotation.y = lerp_angle(_mesh.rotation.y, _facing_angle, TURN_SPEED * delta)
+
+	# TEMP: ragdoll test — remove before shipping
+	if Input.is_physical_key_pressed(KEY_T):
+		if not _test_hit_fired:
+			_test_hit_fired = true
+			print("[Test] T pressed")
+			var superhero: Node3D = get_node_or_null("SuperheroMale") as Node3D
+			if superhero == null:
+				print("[Test] SuperheroMale node not found")
+			elif not superhero.has_method("apply_hit"):
+				print("[Test] apply_hit method missing -- script attached: ", superhero.get_script())
+			else:
+				superhero.apply_hit_gravity_only()
+				print("[Test] apply_hit_gravity_only called")
+	else:
+		_test_hit_fired = false
 
 func _check_grounded() -> bool:
 	var space := get_world_3d().direct_space_state
