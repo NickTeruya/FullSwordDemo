@@ -1,9 +1,7 @@
 [gd_scene format=3 uid="uid://boevo6bj5yksi"]
 
 [ext_resource type="Texture2D" uid="uid://cjdn0ljnq03m4" path="res://textures/checker.png" id="1_kpc8n"]
-[ext_resource type="Script" uid="uid://c6a5cfiocb8up" path="res://ragdoll_physics.gd" id="1_sx4et"]
 [ext_resource type="Script" uid="uid://cvmwur7tjj507" path="res://camera_follow.gd" id="2_opehl"]
-[ext_resource type="LightmapGIData" uid="uid://baogxrf01hfvy" path="res://ragdoll_physics.lmbake" id="4_1hr0i"]
 [ext_resource type="PackedScene" uid="uid://cwqftbaptppxe" path="res://characters_quaternius/quaternius_ragdoll.tscn" id="5_opehl"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_kpc8n"]
@@ -25,7 +23,6 @@ albedo_texture = ExtResource("1_kpc8n")
 texture_filter = 5
 
 [node name="RagdollPhysics" type="Node3D" unique_id=82835731]
-script = ExtResource("1_sx4et")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=875361636]
 environment = SubResource("Environment_noarx")
@@ -50,11 +47,6 @@ margin = 0.1
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=2079766902]
 transform = Transform3D(1, 0, -2.9802322e-08, 0, 1, -4.4703484e-08, 2.9802322e-08, 1.4901161e-08, 1, 0, 0, 0)
 fov = 49.0
-
-[node name="LightmapGI" type="LightmapGI" parent="." unique_id=633496981]
-supersampling = true
-texel_scale = 2.0
-light_data = ExtResource("4_1hr0i")
 
 [node name="QuaterniusRagdoll" parent="." unique_id=1371072028 instance=ExtResource("5_opehl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.090506, 1.4542212, 1.9999973)
