@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cwqftbaptppxe"]
+
+[ext_resource type="PackedScene" uid="uid://btyoook4ddbby" path="res://characters_quaternius/UAL1_Standard.glb" id="1_gtysi"]
+
+[node name="QuaterniusRagdoll" type="Node3D" unique_id=1371072028]
+
+[node name="UAL1_Standard" parent="." unique_id=827773154 instance=ExtResource("1_gtysi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25802445, 0, 0.76355577)
