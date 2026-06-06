@@ -127,3 +127,33 @@ may have missed this. Worth testing before full rebuild.
    a fresh scene. Build ragdoll-first, graft locomotion after.
 
 **References saved:** [3 URLs from above]
+
+## Session 4 — Ragdoll Working
+
+**Outcome:** ✅ RAGDOLL WORKING. Quaternius mannequin simulates correctly
+when PhysicalBoneSimulator3D is activated.
+
+**Strategic approach:** Path B — forked working ragdoll_physics demo as 
+new baseline, grafted our assets in following the Quaternius walkthrough.
+
+**Key technical findings:**
+- Default PhysicalBone joint type in Godot 4.6.3 is Pin, not Cone. 
+  Cone joints couldn't be configured via multi-select Inspector. 
+  Pin joints work fine for prototype.
+- Jolt Physics requires uniform scaling on collision shapes. Use the 
+  CapsuleShape3D's Radius/Height properties, NOT Transform → Scale.
+- Capsule height auto-adjusts to >= 2× radius (geometric constraint).
+- The "Physical Bone Root" helper bone deletion (Session 3's hypothesis) 
+  was correct but insufficient on its own.
+
+**What's deferred:**
+- Joint type → Cone (would need per-bone configuration; pin is fine 
+  for prototype)
+- Bone sizing precision (current shapes are "good enough")
+- Full walkthrough steps 14-21 (spawn-script integration)
+- Locomotion + camera graft from master branch
+
+**Next session:**
+- Bring locomotion/camera from master branch back into ragdoll-rebuild
+- Wire ragdoll activation to gameplay (hit detection, key press, etc.)
+- Test ragdoll-on-impact scenarios
