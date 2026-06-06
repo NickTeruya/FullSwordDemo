@@ -4,6 +4,7 @@
 - Godot 4 (not Godot 3 — reject any Godot 3 patterns or deprecated node names)
 - GDScript preferred over C#
 - Use strict type hints on all new scripts
+- Currently on Godot 4.6.3 stable
 
 ## Project Goal
 Physics-based melee combat prototype inspired by Half Sword.
@@ -35,19 +36,19 @@ Focus: ragdoll/joint-based limb control, force-driven interactions, emergent phy
 - State the constraint clearly before proposing a workaround
 - Prefer the simpler Godot-native solution over a clever custom one
 
-## Control Scheme
-- WASD — movement (implemented)
-- Mouse (always captured during play) — camera look and weapon swing direction
-- Left mouse held + mouse drag — wind up swing, weapon follows mouse
-- Left mouse released — execute swing, weapon becomes physics object on contact
-- Right mouse held — block/parry stance
-- Right mouse released after holding — push/shove
-- Q or Middle Mouse — snap camera behind character
-- Scroll wheel — camera zoom
-- Escape — release mouse cursor
+## Known Issues
+- **PhysicalBoneSimulator3D regression in Godot 4.3+**: Simulator reports 
+  `active = true` and `physical_bones_start_simulation()` succeeds without 
+  errors, but no physics actually runs. Character stays rigid even with 
+  AnimationPlayer paused and influence at 1.0. Investigated thoroughly in 
+  Session 2 and ruled out: bone lookup mismatch, animation conflict, Jolt 
+  vs Godot Physics engine choice, scale chain in scene tree, Motion Scale 
+  on Skeleton3D. References: Godot issues #94831, #96202, #100843, #95679.
+- See SESSION_NOTES.md for architecture decisions and what's already built.
 
-## Input Architecture
-- Mouse is always captured during gameplay — no visible cursor
-- Camera and weapon swing share mouse input but are on different axes
-- Never use right mouse button for camera orbit
-- Combat input is mouse-driven for skill expression — avoid button-press attacks
+## Current Decision Point
+Hybrid ragdoll (signal-based architecture) is fully implemented but blocked 
+by the engine regression above. Next session validates whether ANY ragdoll 
+works in this Godot/rig combination using the simplest possible setup before 
+re-attempting the full architecture. If even minimal ragdoll fails, engine 
+alternatives (Unreal, Unity) will be evaluated.
