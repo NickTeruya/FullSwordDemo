@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3amco0x83jcj"
-path="res://.godot/imported/T_Eye_Normal.png-ffb5192d5f14eaecde561c3355a6ed52.ctex"
+path="res://.godot/imported/T_Eye_Normal.png-775e01a2e05f00ac3af8152ac35d8f41.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Characters/T_Eye_Normal.png"
-dest_files=["res://.godot/imported/T_Eye_Normal.png-ffb5192d5f14eaecde561c3355a6ed52.ctex"]
+source_file="res://characters/T_Eye_Normal.png"
+dest_files=["res://.godot/imported/T_Eye_Normal.png-775e01a2e05f00ac3af8152ac35d8f41.ctex"]
 
 [params]
 

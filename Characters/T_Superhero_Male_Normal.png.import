@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://depkqnqtt7dm4"
-path.s3tc="res://.godot/imported/T_Superhero_Male_Normal.png-c5e74d9a1ac8e09fa64bc3f50af6fbff.s3tc.ctex"
+path.s3tc="res://.godot/imported/T_Superhero_Male_Normal.png-762f025a7b0bb4aa03e905447469ac1b.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Characters/T_Superhero_Male_Normal.png"
-dest_files=["res://.godot/imported/T_Superhero_Male_Normal.png-c5e74d9a1ac8e09fa64bc3f50af6fbff.s3tc.ctex"]
+source_file="res://characters/T_Superhero_Male_Normal.png"
+dest_files=["res://.godot/imported/T_Superhero_Male_Normal.png-762f025a7b0bb4aa03e905447469ac1b.s3tc.ctex"]
 
 [params]
 

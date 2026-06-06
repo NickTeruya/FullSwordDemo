@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cjj2j2j8v6s04"
-path="res://.godot/imported/Superhero_Female_FullBody.gltf-d972bec70f6399ac7ad663f326eb06c6.scn"
+path="res://.godot/imported/Superhero_Female_FullBody.gltf-11dee3dc24a43ee5d98e72c8763d25cb.scn"
 
 [deps]
 
-source_file="res://Characters/Superhero_Female_FullBody.gltf"
-dest_files=["res://.godot/imported/Superhero_Female_FullBody.gltf-d972bec70f6399ac7ad663f326eb06c6.scn"]
+source_file="res://characters/Superhero_Female_FullBody.gltf"
+dest_files=["res://.godot/imported/Superhero_Female_FullBody.gltf-11dee3dc24a43ee5d98e72c8763d25cb.scn"]
 
 [params]
 

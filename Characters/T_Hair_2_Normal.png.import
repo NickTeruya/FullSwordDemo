@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkhdonw2o7lpr"
-path.s3tc="res://.godot/imported/T_Hair_2_Normal.png-c178086baf3af75ec32113cc3d035d53.s3tc.ctex"
+path.s3tc="res://.godot/imported/T_Hair_2_Normal.png-9704bc6c63f2b888724d86dab7e4785f.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Characters/T_Hair_2_Normal.png"
-dest_files=["res://.godot/imported/T_Hair_2_Normal.png-c178086baf3af75ec32113cc3d035d53.s3tc.ctex"]
+source_file="res://characters/T_Hair_2_Normal.png"
+dest_files=["res://.godot/imported/T_Hair_2_Normal.png-9704bc6c63f2b888724d86dab7e4785f.s3tc.ctex"]
 
 [params]
 

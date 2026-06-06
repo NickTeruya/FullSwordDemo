@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://nv0y21b24agb"
-path.s3tc="res://.godot/imported/T_Eye_Brown.png-21aaee8f7ba9d43ee88b8e8ae1e492f7.s3tc.ctex"
+path.s3tc="res://.godot/imported/T_Eye_Brown.png-4716715ddf3c8c07e11fdee9fe3d7672.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Characters/T_Eye_Brown.png"
-dest_files=["res://.godot/imported/T_Eye_Brown.png-21aaee8f7ba9d43ee88b8e8ae1e492f7.s3tc.ctex"]
+source_file="res://characters/T_Eye_Brown.png"
+dest_files=["res://.godot/imported/T_Eye_Brown.png-4716715ddf3c8c07e11fdee9fe3d7672.s3tc.ctex"]
 
 [params]
 

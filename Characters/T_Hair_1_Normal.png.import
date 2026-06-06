@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qh824udllysi"
-path="res://.godot/imported/T_Hair_1_Normal.png-8a652b763f7948751a1754cbcde4e7ad.ctex"
+path="res://.godot/imported/T_Hair_1_Normal.png-ab3e1ace30ed8e18d3e265cd3cd4f0a5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Characters/T_Hair_1_Normal.png"
-dest_files=["res://.godot/imported/T_Hair_1_Normal.png-8a652b763f7948751a1754cbcde4e7ad.ctex"]
+source_file="res://characters/T_Hair_1_Normal.png"
+dest_files=["res://.godot/imported/T_Hair_1_Normal.png-ab3e1ace30ed8e18d3e265cd3cd4f0a5.ctex"]
 
 [params]
 

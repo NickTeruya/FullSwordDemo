@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://btyoook4ddbby"
-path="res://.godot/imported/UAL1_Standard.glb-1249d998b873ae5ae3c206c946d22a98.scn"
+path="res://.godot/imported/UAL1_Standard.glb-7976186a7eec3fd4381c71d662c07874.scn"
 
 [deps]
 
-source_file="res://Characters/UAL1_Standard.glb"
-dest_files=["res://.godot/imported/UAL1_Standard.glb-1249d998b873ae5ae3c206c946d22a98.scn"]
+source_file="res://characters/UAL1_Standard.glb"
+dest_files=["res://.godot/imported/UAL1_Standard.glb-7976186a7eec3fd4381c71d662c07874.scn"]
 
 [params]
 
