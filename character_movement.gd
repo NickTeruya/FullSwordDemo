@@ -1,14 +1,21 @@
 extends RigidBody3D
 
+signal jumped
+signal landed
+
 const MOVE_FORCE: float = 20.0
 const SPRINT_MULTIPLIER: float = 2.0
 const DAMP_COEFF: float = 8.0
 const TURN_SPEED: float = 12.0
+const JUMP_IMPULSE: float = 20.0
+# Ray from capsule center to just past the bottom hemisphere (radius 0.35, height 1.8 -> half = 0.9)
+const GROUND_RAY_LENGTH: float = 1.05
 
 @export var camera_pivot: Node3D
 
 var _mesh: Node3D
 var _facing_angle: float = 0.0
+var _grounded: bool = false
 
 func _ready() -> void:
 	if not camera_pivot:
@@ -21,9 +28,21 @@ func _physics_process(delta: float) -> void:
 	if not camera_pivot:
 		return
 
+	# Ground detection
+	var was_grounded := _grounded
+	_grounded = _check_grounded()
+	if not was_grounded and _grounded:
+		landed.emit()
+
+	# Jump
+	if Input.is_action_just_pressed("jump") and _grounded:
+		apply_central_impulse(Vector3.UP * JUMP_IMPULSE)
+		_grounded = false
+		jumped.emit()
+
+	# Horizontal movement
 	var forward := -camera_pivot.global_transform.basis.z
 	var right := camera_pivot.global_transform.basis.x
-
 	var input_dir := Vector3.ZERO
 	if Input.is_action_pressed("move_forward"):
 		input_dir += forward
@@ -45,3 +64,12 @@ func _physics_process(delta: float) -> void:
 
 	if _mesh:
 		_mesh.rotation.y = lerp_angle(_mesh.rotation.y, _facing_angle, TURN_SPEED * delta)
+
+func _check_grounded() -> bool:
+	var space := get_world_3d().direct_space_state
+	var params := PhysicsRayQueryParameters3D.create(
+		global_position,
+		global_position + Vector3.DOWN * GROUND_RAY_LENGTH
+	)
+	params.exclude = [get_rid()]
+	return not space.intersect_ray(params).is_empty()
