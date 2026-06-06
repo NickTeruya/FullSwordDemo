@@ -86,7 +86,10 @@ height = 0.15907398
 [node name="Superhero_Male_FullBody" unique_id=1166191160 instance=ExtResource("1_oealv")]
 script = ExtResource("2_yrf2p")
 
-[node name="PhysicalBoneSimulator3D" type="PhysicalBoneSimulator3D" parent="Armature/GeneralSkeleton" parent_id_path=PackedInt32Array(1385537491) index="3" unique_id=370424039]
+[node name="GeneralSkeleton" parent="Armature" parent_id_path=PackedInt32Array(701373833) index="0" unique_id=860148961]
+motion_scale = 1.0
+
+[node name="PhysicalBoneSimulator3D" type="PhysicalBoneSimulator3D" parent="Armature/GeneralSkeleton" index="3" unique_id=370424039]
 
 [node name="Physical Bone Root" type="PhysicalBone3D" parent="Armature/GeneralSkeleton/PhysicalBoneSimulator3D" index="0" unique_id=1486931469]
 transform = Transform3D(1, 0, 0, 0, 0.045259632, -0.9989753, 0, 0.9989753, 0.045259632, 0, 0.47455, -0.021499991)
