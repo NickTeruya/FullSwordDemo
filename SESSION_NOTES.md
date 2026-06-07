@@ -376,3 +376,65 @@ Per AGENTIC_FLOW.md's updated conventions: this session should run
 with Claude Code as default executor from message 1. GUI work only
 when MCP cannot do the task. Web search after 2 failed diagnostic
 loops. Diagnostics before tuning.
+
+## Session 7 — Camera-Aimed Swing + Ragdoll Activation + Workflow Tooling
+
+**Outcome:** ✅ Combat loop wired end-to-end. `activate_ragdoll()` implemented
+and confirmed working (it was missing — Session 6's "combat loop working"
+milestone was silently no-opping), and the swing arc now aims with the camera.
+
+### Workflow Infrastructure
+- `start-session.ps1`, `STARTUP.md`, and a PowerShell profile function
+  `fullsword` set up to launch sessions consistently
+- Execution policy fixed (RemoteSigned) so the script can run
+- Bootstrap message auto-copies to clipboard; session number auto-detected
+  by reading SESSION_NOTES.md
+
+### `activate_ragdoll(impulse, hit_position)` Implemented on quaternius_ragdoll.gd
+- Pre-flight check #1 from the Session 7 plan paid off immediately: the
+  method didn't exist. Session 6's "combat loop working" milestone was
+  silently no-opping through `dummy_target.gd`'s `has_method` guard — the
+  dummy was never actually ragdolling.
+- Finds the nearest `PhysicalBone3D` to the hit position and applies a
+  positional impulse via
+  `apply_impulse(impulse, hit_position - bone.global_position)`
+- Awaits one `physics_frame` after starting simulation before applying
+  the impulse
+- `AnimationPlayer` paused via `find_child` — handles both the dummy
+  and the player character without separate code paths
+- Nearest-bone search extracted into a `_find_nearest_bone()` helper,
+  called from both branches — eliminates GDScript shadowing warnings
+  from duplicated `nearest_bone`/`nearest_distance`/`offset` declarations
+
+### Camera-Aimed Swing Arc on weapon_controller.gd
+- `WeaponHolder`'s basis is reoriented to match the camera's forward
+  vector (yaw + pitch) at swing start, and restored at swing end —
+  swings now aim where the camera looks instead of sweeping
+  character-relative
+- Two bugs hit and fixed:
+  - `camera_path` (a `NodePath`-typed `@export`) was incorrectly listed
+    in the `node_paths` `PackedStringArray` in `ragdoll_physics.tscn` —
+    only `Node3D`-typed exports need that entry. Caused `_camera` to
+    silently resolve to `null` at runtime. Fix: removed `camera_path`
+    from the array.
+  - Camera pitch clamp in `camera_follow.gd` had `PITCH_MAX = PI / 9.0`
+    (~20°), so the camera couldn't look above near-horizontal. Raised
+    to `PI / 2.0 - 0.1` (~85°, margin to avoid the pole).
+
+### Key Technical Finding
+`node_paths=PackedStringArray()` in a `.tscn` is for `Node3D`-typed
+`@export` vars needing deferred resolution. Plain `NodePath` `@export`s
+do **not** go in `node_paths` — they resolve via direct property
+assignment only. Mixing the two causes silent null resolution at
+runtime with no error, just a confusing "feature doesn't work" symptom.
+
+**Tagged:** milestone/camera-aimed-swing
+
+### What's Deferred to Session 8
+- `dummy_target.tscn` UID warning (pre-existing structural issue)
+- Weapon position relative to mannequin — `WeaponHolder` still at a
+  guessed position, no `BoneAttachment3D`
+- Death state on the dummy
+- Impulse tuning pass — directional hits confirmed working, magnitude
+  and feel not yet tuned
+- Per-bone hurtboxes

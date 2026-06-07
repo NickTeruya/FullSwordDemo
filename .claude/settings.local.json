@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -in \"anim\" characters_quaternius/UAL1_Standard.glb.import)",
+      "Bash(echo \"--- exit code: $? ---\")",
+      "Bash(grep -riln \"animation\" --include=\"*.gd\" --include=\"*.tscn\" .)"
+    ]
+  }
+}

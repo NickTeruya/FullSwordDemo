@@ -2,7 +2,7 @@ extends Node3D
 
 const MOUSE_SENSITIVITY: float = 0.003
 const PITCH_MIN: float = -PI / 3.0  # -60 degrees, camera high up
-const PITCH_MAX: float = PI / 9.0   # +20 degrees, camera slightly low
+const PITCH_MAX: float = PI / 2.0 - 0.1  # just under +90 degrees, avoids pole
 const ZOOM_SPEED: float = 0.5
 const ZOOM_MIN: float = 2.0
 const ZOOM_MAX: float = 8.0
