@@ -22,7 +22,6 @@ var _hit_area: HitArea3D
 var _is_swinging: bool = false
 var _swing_time_remaining: float = 0.0
 var _cooldown_remaining: float = 0.0
-var _swing_start_rotation: float = 0.0
 
 
 func _ready() -> void:

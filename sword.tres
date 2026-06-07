@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3 uid="uid://ceufw5tfdx385"]
+
+[ext_resource type="Script" uid="uid://bf63mt1aj5arq" path="res://weapon_resource.gd" id="1_vfrml"]
+
+[resource]
+script = ExtResource("1_vfrml")
+weapon_name = "Sword"
+damage = 30.0
+impulse_strength = 15.0
+swing_cooldown = 0.25
+metadata/_custom_type_script = "uid://bf63mt1aj5arq"

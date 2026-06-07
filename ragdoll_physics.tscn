@@ -3,7 +3,10 @@
 [ext_resource type="Texture2D" uid="uid://cjdn0ljnq03m4" path="res://textures/checker.png" id="1_kpc8n"]
 [ext_resource type="Script" uid="uid://utmju0e2rbbb" path="res://camera_follow.gd" id="2_opehl"]
 [ext_resource type="Script" uid="uid://bjvbg0kmk6hae" path="res://character_movement.gd" id="3_1hr0i"]
+[ext_resource type="Script" uid="uid://bvi0wtnxjcyyb" path="res://weapon_controller.gd" id="5_o5x3m"]
 [ext_resource type="PackedScene" uid="uid://cwqftbaptppxe" path="res://characters_quaternius/quaternius_ragdoll.tscn" id="5_opehl"]
+[ext_resource type="Resource" uid="uid://ceufw5tfdx385" path="res://sword.tres" id="6_jri33"]
+[ext_resource type="PackedScene" uid="uid://b88wxx1xt1sk2" path="res://weapon.tscn" id="7_rchwf"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_kpc8n"]
 
@@ -75,3 +78,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_sx4et")
 
 [node name="QuaterniusRagdoll" parent="Character" unique_id=1371072028 instance=ExtResource("5_opehl")]
+
+[node name="WeaponHolder" type="Node3D" parent="Character" unique_id=1060808481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.2, 0)
+
+[node name="WeaponController" type="Node" parent="Character" unique_id=812911803 node_paths=PackedStringArray("weapon_holder")]
+script = ExtResource("5_o5x3m")
+weapon_resource = ExtResource("6_jri33")
+weapon_scene = ExtResource("7_rchwf")
+weapon_holder = NodePath("../WeaponHolder")

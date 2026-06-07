@@ -2,7 +2,6 @@ extends RigidBody3D
 
 signal jumped
 signal landed
-signal crouched(is_crouching: bool)
 
 const MOVE_SPEED: float = 5.0
 const SPRINT_MULT: float = 2.0
