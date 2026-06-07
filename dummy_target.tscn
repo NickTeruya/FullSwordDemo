@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://da1qq61qhehvn" path="res://dummy_target.gd" id="1_dmytg"]
+[ext_resource type="PackedScene" uid="uid://cwqftbaptppxe" path="res://characters_quaternius/quaternius_ragdoll.tscn" id="2_rgdll"]
+[ext_resource type="Script" uid="uid://brch5xmpgss8x" path="res://hurt_area_3d.gd" id="3_hurta"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dmy01"]
+radius = 0.5
+height = 1.8
+
+[node name="DummyTarget" type="Node3D" unique_id=348634722]
+script = ExtResource("1_dmytg")
+
+[node name="QuaterniusRagdoll" parent="." unique_id=100794444 instance=ExtResource("2_rgdll")]
+
+[node name="HurtArea3D" type="Area3D" parent="." unique_id=147260416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+script = ExtResource("3_hurta")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtArea3D" unique_id=290379400]
+shape = SubResource("CapsuleShape3D_dmy01")
