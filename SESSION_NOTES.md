@@ -157,3 +157,159 @@ new baseline, grafted our assets in following the Quaternius walkthrough.
 - Bring locomotion/camera from master branch back into ragdoll-rebuild
 - Wire ragdoll activation to gameplay (hit detection, key press, etc.)
 - Test ragdoll-on-impact scenarios
+
+## Session 5 — Locomotion + Camera Rebuild on ragdoll-rebuild branch
+
+**Outcome:** ✅ Full playable character controller working. WASD movement, jump,
+sprint, mouse camera, ragdoll toggle (T) all functional.
+
+### What Was Built
+- Cleaned demo scene (ragdoll_physics.tscn) — removed Mannequiny showcase
+  ragdolls, CSGCombiner staircase geometry, demo Help label, demo root script
+- Restructured Character as RigidBody3D with CapsuleShape3D, QuaterniusRagdoll
+  nested inside
+- Camera ported from master: CameraPivot → SpringArm3D → Camera3D with mouse
+  look, scroll-zoom, snap-behind
+- WASD locomotion ported from master and adapted to current scene structure
+- Collision layer scheme established: 1=world, 2=character_body, 3=ragdoll_bones
+
+### Key Technical Findings
+- **Jolt force application broken in this scene config.** `apply_central_force`
+  was being silently absorbed — bodies never moved from forces, but direct
+  `linear_velocity =` assignment worked. Spent significant debugging time
+  before confirming via Godot forum thread (boats RigidBody3D issue).
+- **Workaround: velocity-based movement.** Replaced force/damping math with
+  direct velocity assignment each frame, preserving Y for gravity/jump.
+  Legitimate pattern used in shipped Godot games, not a hack.
+- **Inertia must be set manually** (10,10,10) for force-based control to even
+  attempt to work, but ultimately not enough — velocity assignment was the
+  real fix.
+- **Self-collision between Character capsule and ragdoll bones.** Moved
+  PhysicalBones to layer 3, capsule masks only layer 1. No more spinning in
+  place.
+- **Ground ray check origin matters.** Capsule offset Y=0.9 meant ray from
+  global_position fired underground; fixed by raycasting from slightly above
+  feet to slightly below.
+
+### Scene Structure at End of Session
+RagdollPhysics
+├─ WorldEnvironment
+├─ DirectionalLight3D
+├─ CameraPivot
+│   └─ SpringArm3D
+│       └─ Camera3D
+├─ Ground (CSGBox3D)
+└─ Character (RigidBody3D, layer 2 mask 1)
+├─ CollisionShape3D (Capsule)
+└─ QuaterniusRagdoll (instanced)
+
+### Input Map Added
+- move_forward (W), move_back (S), move_left (A), move_right (D)
+- jump (Space)
+- attack (Left Mouse — added but not yet wired)
+- T for ragdoll toggle (still hardcoded in quaternius_ragdoll.gd)
+
+**Tagged:** milestone/locomotion-working
+
+---
+
+## Session 6 — Weapon System + Hit Detection + Agentic Flow
+
+**Outcome:** ✅ Phase 1 success condition from spec achieved. Swing weapon
+at target, hit registers, ragdoll activates. Full combat loop working.
+
+### Strategic Decision
+After locomotion milestone, chose weapon-first over hit-triggered-ragdoll-first
+because a swinging weapon is immediately visceral and sets up the natural
+next step. Researched best practices via Godot forum, GDQuest hitbox/hurtbox
+pattern article, and Dre Dyson's Area3D pitfall posts before designing.
+
+### Architecture Built (Scalable, Resource-Based)
+- **WeaponResource (Resource class)** — data template for any weapon. Fields:
+  damage, impulse_strength, swing_duration, swing_arc_degrees, swing_cooldown,
+  mass, reach, mesh_override. Swap weapons by editing .tres, not code.
+- **sword.tres** — first concrete weapon definition
+- **HitArea3D (Area3D subclass)** — reusable hitbox component. Configures
+  itself on layer 4, mask 0. Carries damage and impulse_strength.
+- **HurtArea3D (Area3D subclass)** — reusable hurtbox component. Layer 5,
+  mask 4. Detects hitboxes, calls owner.take_damage() via duck typing.
+  Emits hit_taken signal.
+- **weapon.tscn** — generic weapon scene. RigidBody3D + CollisionShape3D +
+  MeshInstance3D + HitArea3D (with oversized hitbox per Dark Souls precedent).
+- **WeaponController (Node)** — attached to Character. Spawns weapon from
+  resource, drives kinematic swing arc, toggles hitbox collision during
+  swing window.
+- **WeaponHolder (Node3D)** — anchor point on Character for held weapon.
+  Currently positioned at (0.4, 1.2, 0) — guess, since Quaternius mannequin
+  isn't animated. Weapon offset Vector3(0, 0, 1.0) inside the holder so
+  grip is at the holder and blade extends forward.
+- **DummyTarget (scene)** — second QuaterniusRagdoll with HurtArea3D
+  (capsule, generous radius 0.5). Implements take_damage() which prints hit
+  info and calls activate_ragdoll() on its child mannequin.
+
+### Collision Layer Scheme Finalized
+- 1: world
+- 2: character_body
+- 3: ragdoll_bones
+- 4: hitboxes (weapons deal damage)
+- 5: hurtboxes (targets receive damage)
+- 6: weapons (the held weapon body itself, separated from character to
+  avoid self-collision)
+
+### Key Technical Findings (preserved for future reference)
+- **Disable CollisionShape3D, not Area3D.** Per Dre Dyson research,
+  disabling the Area3D leaves queued signals in flight causing duplicate
+  hits one frame later. The pattern is implemented in weapon_controller.gd
+  _set_hitbox_active() with a comment for posterity.
+- **Held weapon must be on its own collision layer** or it pushes the
+  parent Character RigidBody around. Helicopter-spinning was the symptom.
+- **Strict GDScript types caught real bugs.** lerp() returns Variant —
+  must use lerpf() with explicit float type. Loop variables need explicit
+  type annotation per CLAUDE.md convention.
+- **MCP-generated .tscn files work** when the MCP server can't directly
+  create scenes — Claude Code can author Godot scenes as text. Some node
+  property edits still need GUI.
+
+### Agentic Flow Established
+- New workflow: this chat = architect, Claude Code = workhorse, MCP server
+  = scene access. Documented in AGENTIC_FLOW.md.
+- Loop: discuss in chat → tight prompt to Claude Code → human pastes →
+  Claude Code executes → human tests F5 → screenshot back to chat → iterate
+- File created: AGENTIC_FLOW.md (committed)
+
+### What's Working
+- Full character controller (Session 5 carryover)
+- Resource-based weapon definition and spawning
+- Click-to-swing with cooldown
+- Hitbox toggling during swing window only
+- Hit detection on target
+- Impulse direction computed from weapon's forward vector at moment of contact
+- Ragdoll activation on dummy mannequin from hit
+- Damage accumulating (currently goes negative, no death state yet)
+
+### What's Deferred to Future Sessions
+- **Per-bone hurtboxes for zone-based damage** (head/chest critical, limbs
+  chip per spec). Architecture supports it — just add multiple HurtArea3D
+  children with bone attachments.
+- **Weapon "free state" on contact** — spec calls for weapon becoming a
+  physics object on hit (sword sticking, spear pinning). Currently weapon
+  stays kinematic.
+- **Death state on the dummy** — currently keeps taking hits past 0 health.
+- **Swing arc improvements** — currently a Y-axis horizontal sweep that
+  looks weak from default camera angle. Diagonal or vertical chop would
+  read better.
+- **Hand-positioned weapon attachment** — currently a Node3D guess at
+  (0.4, 1.2, 0). Proper BoneAttachment3D when character has rigged animation.
+- **Player can be hit too** — dummy is the only target with a hurtbox.
+  Adding one to Character closes the symmetry.
+- **Crouch handler** — input action exists, animation hooks exist on
+  master branch, just needs handler wired back in.
+
+### Next Session Candidates
+1. Weapon free-state-on-contact (spec's "weapon becomes a physics object")
+2. Per-bone hurtboxes for damage zones
+3. Death state and dummy reset/respawn
+4. Player hurtbox so self-damage is possible
+5. Iterate on swing feel — arc angle, swing duration, animation tweening
+
+**Tagged:** milestone/combat-loop-working
