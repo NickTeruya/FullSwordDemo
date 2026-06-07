@@ -80,3 +80,133 @@ When chat writes prompts for Claude Code:
 ## Starting a New Chat Session
 
 The first message to a fresh chat should be:
+
+## Lessons from Session 6 (Combat Loop Build)
+
+Consolidated from chat-side reflection and Claude Code's own
+post-session analysis of the git log, AGENTIC_FLOW.md, SESSION_NOTES.md,
+and code that landed.
+
+### What Worked
+- Establishing the agentic flow mid-session was the highest-leverage
+  moment of the day. Starting Session 7 with the flow already on from
+  message 1 should compound the benefit.
+- Claude Code's defensive notes (indentation correction, UID fallback
+  when authoring .tscn as text) prevented bugs we'd have spent time
+  debugging later.
+- Resource-based architecture for the weapon system. Adding a new
+  weapon next session is a .tres edit, not a code change.
+- Claude Code's session-end reflection (reading the actual git log
+  and files) surfaced defects chat-side reflection alone missed.
+  Treat Claude Code reflection as a real review step, not validation.
+
+### Friction Points Identified
+
+**Chat-side friction (chat caused):**
+- GUI-first defaulting. Even after the agentic flow was established,
+  chat sometimes gave click-by-click GUI steps for tasks Claude Code
+  could have handled.
+- Late web search. Chat waited until prompted before searching the
+  web during the locomotion debug. The unblocking forum thread was
+  30 seconds of search away from the start.
+- No pragmatic-workaround offer. During the locomotion debug, the
+  working diagnostic (direct velocity assignment) was visible several
+  loops before chat proposed it as Plan B.
+- Iterating values instead of measuring. The weapon Z-position tuning
+  took three roundtrips. Should have instrumented diagnostics first,
+  read actual positions, then mathed the correct value.
+- Self-contradicting prompts. The dummy_target.gd prompt said "exact
+  formatting" but pasted text used 4-space indents while the
+  instruction said tabs. Claude Code had to silently resolve the
+  conflict.
+
+**Prompt-structure friction (chat-side, surfaced by Claude Code):**
+- Scene-authoring prompts specified node structure precisely but gave
+  zero guidance on .tscn-format internals (unique_id values, ext_resource
+  ID conventions, uid attribute handling). This is exactly the area
+  where wrong guesses produce files that silently fail to load.
+- "Confirm by reading back" is a sufficient success criterion for code
+  edits but not for .tscn authoring — it verifies the file matches the
+  prompt but not that Godot will accept the format.
+
+### Code Defects Flagged for Session 7 Cleanup
+
+These were surfaced by Claude Code reviewing its own output:
+
+1. **Unverified cross-file dependency: `activate_ragdoll(impulse,
+   hit_position)`.** `dummy_target.gd` calls this method on the
+   QuaterniusRagdoll child behind a `has_method` guard. If the method
+   doesn't exist with that signature, the duck-typed call silently
+   no-ops — no crash, no error, just "the dummy doesn't react." Must
+   be verified before trusting the hit pipeline end-to-end.
+2. **Damage/impulse defined in three places.** WeaponResource defaults,
+   HitArea3D `@export` defaults, and sword.tres values. The "resource
+   is source of truth" comment is true at runtime only because
+   `_spawn_weapon()` overwrites the HitArea3D values. The HitArea3D
+   exports are dead unless bypassed. Decide: remove HitArea3D exports
+   or remove resource entirely.
+3. **Dead code: `HITBOX_FORWARD_OFFSET`** in `weapon_controller.gd`.
+   Declared, documented, never used. Same pattern as the already-removed
+   `_swing_start_rotation`.
+4. **Speculative scaffolding on WeaponResource: `reach` and
+   `mesh_override`** never referenced. Either commit to wiring them
+   up this session or remove. CLAUDE.md discourages speculative scope.
+5. **Hardcoded `mass = 2.5` in weapon.tscn** is overwritten by
+   `_spawn_weapon()` from `weapon_resource.mass` (also 2.5 by
+   coincidence). Scene-level value is dead data that happens to agree
+   today.
+6. **Unverified .tscn structural choices** in `dummy_target.tscn`
+   (random unique_id integers, omitted `[gd_scene] uid=`, `ext_resource
+   id="8_dmytg"` chosen as "next free" against an already-inconsistent
+   numbering scheme in the parent scene). The files work today but
+   the verification was "read back the file content," not "open in
+   Godot, no errors, scene survives a save round-trip."
+
+### New Conventions (consolidated)
+
+**Default mode:**
+- Claude Code prompt is the default for every change (edits, scene
+  modifications, file creation). GUI fallback only when Claude Code +
+  MCP cannot perform the task.
+- Session-start ritual: load CLAUDE.md, FULLSWORD_DEMO_SPEC.md,
+  AGENTIC_FLOW.md, SESSION_NOTES.md.
+- First session each week (or whenever MCP server updates): run an MCP
+  capability audit. Document the actual tool surface in this file.
+
+**Debugging discipline:**
+- After 2 failed diagnostic loops on the same issue, web search before
+  the 3rd attempt.
+- If a workaround is known to work, name it as Plan B alongside continued
+  root-cause investigation. Don't wait until investigation exhausts.
+
+**Tuning discipline:**
+- For spatial or numerical tuning, instrument with diagnostic prints
+  first. Read actual values. Math the answer. Don't iterate by feel.
+
+**Prompt-writing discipline (from Claude Code's feedback):**
+- For new files that mirror existing conventions, name the specific
+  file to model on. "Format it like weapon.tscn" beats "match
+  conventions."
+- When wiring code to a method on a file not yet read, include
+  "confirm the method exists with this signature" as part of the
+  prompt. Cross-file assumptions get explicit verification.
+- For .tscn authoring via text fallback, the success criterion is not
+  "read it back." It is "open in the Godot editor, zero console
+  errors/warnings, scene survives a save round-trip." That is the only
+  test that catches malformed scene-format guesses.
+- Resolve prompt contradictions before sending. If pasted content
+  conflicts with the instruction (e.g., spaces in the paste vs. "use
+  tabs" in the instruction), fix the paste so the instruction is
+  unambiguous.
+
+**Periodic hygiene:**
+- Once per session: run a dead-declaration audit. Grep for `@export`,
+  `const`, `var` declarations that are never read elsewhere. Catches
+  speculative scaffolding before it accumulates.
+
+### Known Unknown: MCP Capability Set
+We don't have a documented list of what the Godot MCP server can do.
+Today, scene reads worked but scene creation fell back to text authoring.
+First task of next session is an MCP capability audit so chat can write
+prompts that match reality. The resulting tool list goes here under a
+new "MCP Capabilities" section.
