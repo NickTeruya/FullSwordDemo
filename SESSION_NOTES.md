@@ -313,3 +313,66 @@ pattern article, and Dre Dyson's Area3D pitfall posts before designing.
 5. Iterate on swing feel — arc angle, swing duration, animation tweening
 
 **Tagged:** milestone/combat-loop-working
+
+## Session 7 — Planned Priorities
+
+Before any new feature work, address findings from Session 6's
+post-session reflection (see AGENTIC_FLOW.md "Lessons from Session 6"
+for full context). These are debt items that will compound if left.
+
+### Pre-flight Checks
+1. **Verify `activate_ragdoll(impulse, hit_position)` exists on
+   `quaternius_ragdoll.gd`** with that exact signature. The
+   `dummy_target.gd` hit pipeline calls it behind a `has_method`
+   guard — if the method is missing the call silently no-ops and
+   you'd burn a debug cycle wondering why the dummy doesn't react.
+2. **MCP capability audit.** Enumerate what the Godot MCP server's
+   actual tool surface is. Document results in AGENTIC_FLOW.md
+   under a new "MCP Capabilities" section.
+
+### Code Cleanup
+3. **Damage/impulse single source of truth.** Today the values are
+   defined in three places (WeaponResource defaults, HitArea3D
+   @export defaults, sword.tres). Decision needed: keep
+   WeaponResource as the source of truth and remove HitArea3D
+   @exports, OR remove WeaponResource and put everything on
+   HitArea3D. Pick one, implement, verify only one place defines
+   the numbers.
+4. **Remove dead declarations:**
+   - `HITBOX_FORWARD_OFFSET` in weapon_controller.gd (declared,
+     never used)
+   - `reach` on WeaponResource (unused)
+   - `mesh_override` on WeaponResource (unused)
+   - Hardcoded `mass = 2.5` in weapon.tscn (overwritten at spawn
+     time — either remove from scene or commit to scene-as-default)
+5. **Run a dead-declaration audit pass.** Grep all .gd files for
+   @export/const/var declarations never referenced elsewhere. Catch
+   speculative scaffolding before it accumulates further.
+
+### Scene File Verification
+6. **dummy_target.tscn structural review.** The file was authored
+   as raw text with several unverified guesses (random unique_id
+   integers, omitted [gd_scene] uid=, ext_resource id chosen against
+   an inconsistent numbering scheme in the parent). Open in editor,
+   save once, confirm no console errors/warnings. Same check for
+   the DummyTarget instance entry in ragdoll_physics.tscn.
+
+### After Cleanup — Feature Work Candidates
+Pick one of these for Session 7's main work (in rough priority):
+1. **Weapon free-state-on-contact** — spec's "weapon becomes a
+   physics object on hit." Highest impact for prototype feel
+   ("oh my god" moments).
+2. **Per-bone hurtboxes** — head/chest critical, limbs chip per
+   spec. Sets up the zone-based damage model.
+3. **Death state** — dummy currently keeps taking hits past 0
+   health. Add a death + reset/respawn cycle.
+4. **Player hurtbox** — dummy is the only target with a hurtbox.
+   Adding one to Character closes the symmetry.
+5. **Swing arc improvements** — current Y-axis horizontal sweep
+   reads weak from the default camera angle.
+
+### Workflow Goal
+Per AGENTIC_FLOW.md's updated conventions: this session should run
+with Claude Code as default executor from message 1. GUI work only
+when MCP cannot do the task. Web search after 2 failed diagnostic
+loops. Diagnostics before tuning.
