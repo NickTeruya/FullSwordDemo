@@ -1,4 +1,4 @@
-﻿extends Node3D
+extends Node3D
 
 const MOUSE_SENSITIVITY: float = 0.003
 const PITCH_MIN: float = -PI / 3.0  # -60 degrees, camera high up
@@ -55,7 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _snap_behind() -> void:
 	if not target:
 		return
-	var mesh := target.get_node_or_null("SuperheroMale") as Node3D
+	var mesh := target.get_node_or_null("QuaterniusRagdoll") as Node3D
 	if mesh:
 		_yaw = mesh.rotation.y + PI
 
