@@ -210,3 +210,46 @@ Today, scene reads worked but scene creation fell back to text authoring.
 First task of next session is an MCP capability audit so chat can write
 prompts that match reality. The resulting tool list goes here under a
 new "MCP Capabilities" section.
+
+## Session Conventions
+
+### Code Words
+
+**`wrap session`** — triggers the session-close ritual. When the human
+says "wrap session" in the Claude.ai chat, the architect layer (chat)
+immediately produces two deliverables and nothing else:
+1. A Claude Code prompt to append session notes to SESSION_NOTES.md
+2. A startup prompt for the next chat session
+
+No summary prose. No extra commentary. Just those two deliverables.
+
+### Prompt Length Limit
+
+Claude Code's command parser has a ~965 byte limit on inline command
+text. Session notes blocks always exceed this. The correct pattern for
+appending long text to a file is:
+
+1. Have Claude Code write a PowerShell .ps1 script containing a
+   here-string with the full text
+2. Run the script via PowerShell
+3. Delete the temp script after confirming the append succeeded
+
+Never paste long text blocks directly into a Claude Code prompt as
+inline commands.
+
+### PowerShell Encoding Gotcha
+
+When Claude Code writes a .ps1 script and PowerShell 5.1 runs it,
+UTF-8 characters (em dashes, checkmarks, etc.) can be double-encoded
+into mojibake if the system codepage is Windows-1252. 
+
+The fix: after any file append via .ps1 script, scan the result for
+mojibake sequences (â€", â"¦, etc.) and repair at the byte level with
+a targeted Python pass using UTF-8 encoding explicitly.
+
+Pattern:
+1. Write .ps1 with here-string
+2. Run via PowerShell
+3. Verify output with a Python read — open(file, encoding='utf-8')
+4. If mojibake found, repair with Python write — open(file, 'w', encoding='utf-8')
+5. Delete temp .ps1

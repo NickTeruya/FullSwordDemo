@@ -554,3 +554,62 @@ stagger, death ragdoll, and post-death body interaction.
 7. **Weapon position** — WeaponHolder at guessed (0.4, 1.2, 0), no
    BoneAttachment3D. Defer until rigged character with hand bone.
 8. **Per-bone hurtboxes** — head/chest critical, limbs chip per spec.
+
+## Session 9 — Death Collapse Tween + Animation Audit Setup
+
+**Outcome:** ✅ Death ragdoll feel improved. One milestone committed.
+
+### What Was Built
+- **Death collapse tween** — replaced instant `simulator.influence = 1.0`
+  assignment in the full-ragdoll branch with an ease-out sine tween over
+  `death_collapse_duration`. Body now buckles into ragdoll rather than
+  snapping instantly.
+- **`death_collapse_duration` export** added to `quaternius_ragdoll.gd`
+  (default 1.2s after tuning). Kept separate from stagger timing exports
+  per design decision — death and stagger are tuned independently.
+- **Redundant `simulator.influence = 0.0`** removed from the full-ragdoll
+  branch (was immediately overwritten by the tween anyway).
+- **Two `await get_tree().physics_frame`** calls removed — were gating on
+  the instant set, no longer needed. `apply_impulse` now fires in the same
+  frame the tween starts.
+
+### Key Technical Findings
+- **Inspector export values not picked up if property wasn't in .tscn at
+  save time.** Changing an export default after the node was already saved
+  means the .tscn may not store the property, so it falls back to the
+  script default every run. Fix: set the correct value as the script
+  default, not just in Inspector.
+- **TRANS_CUBIC ease-out concentrates most influence gain in the first
+  fraction of the duration**, making the tween feel faster than the
+  duration suggests. TRANS_SINE spreads the gain more evenly — better
+  for a "slow buckle" read.
+- **Tween kill before death tween** was already implemented from Session 8
+  — `_stagger_tween.kill()` fires before the death tween starts. No
+  conflict between stagger recovery and death collapse.
+
+### Milestone Committed
+- `milestone/death-collapse-tween` — ease-out sine tween,
+  death_collapse_duration=1.2s
+
+### Deferred to Session 10
+- **Two-hit death anomaly** — dummy died in 2 hits during one test run
+  (expected 4). Cause unknown; not yet investigated.
+- **Foot joint spinning** — after death ragdoll settles, foot joint
+  continues rotating. Likely a Jolt pin joint angular freedom issue,
+  not a damping issue. Separate from collapse feel.
+- **Sword positioning + combat animations** — decided these are coupled
+  and should be done together, not separately. Animations first, then
+  sword repositioning falls out of BoneAttachment3D wiring.
+
+### Session 10 Plan
+**First task: UAL2 animation audit.**
+UAL2 combat animations (Sword_Regular_A/B/C, Sword_Block, Hit_Knockback)
+exist in the project but have never been wired into the combat loop.
+Before any animation or sword positioning work, audit current state:
+1. Are UAL2 animations imported and visible in the AnimationPlayer on
+   the character?
+2. What's the retargeting status — same BoneMap as UAL1, or separate?
+3. Is there a separate AnimationLibrary or are they mixed with UAL1
+   locomotion animations?
+
+Answer these three questions first, then decide the integration path.

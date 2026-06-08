@@ -23,7 +23,6 @@ var _hit_area: HitArea3D
 var _is_swinging: bool = false
 var _swing_time_remaining: float = 0.0
 var _cooldown_remaining: float = 0.0
-var _holder_original_basis: Basis
 
 
 func _ready() -> void:
@@ -90,11 +89,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _start_swing() -> void:
-	# Save current basis so we can restore on swing end
-	_holder_original_basis = weapon_holder.basis
-
 	if _camera != null:
-		# Align WeaponHolder forward with camera forward (yaw + pitch).
+		# Align weapon forward with camera forward (yaw + pitch).
 		# We construct a basis from the camera's forward and a stabilized
 		# up vector, deliberately discarding camera roll (which there
 		# shouldn't be any of in this game, but defensive).
@@ -112,7 +108,7 @@ func _start_swing() -> void:
 			var target_up: Vector3 = cam_forward.cross(target_right).normalized()
 			# Basis columns are x, y, z (right, up, -forward)
 			# Godot convention: -Z is forward, so the z column is -cam_forward
-			weapon_holder.global_basis = Basis(target_right, target_up, -cam_forward)
+			_weapon.global_basis = Basis(target_right, target_up, -cam_forward)
 
 	_is_swinging = true
 	_swing_time_remaining = weapon_resource.swing_duration
@@ -141,7 +137,6 @@ func _end_swing() -> void:
 	_cooldown_remaining = weapon_resource.swing_cooldown
 	if _weapon:
 		_weapon.rotation = Vector3.ZERO
-	weapon_holder.basis = _holder_original_basis
 	print("[WeaponController] Swing ended")
 
 

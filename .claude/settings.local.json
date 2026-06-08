@@ -3,7 +3,34 @@
     "allow": [
       "Bash(grep -in \"anim\" characters_quaternius/UAL1_Standard.glb.import)",
       "Bash(echo \"--- exit code: $? ---\")",
-      "Bash(grep -riln \"animation\" --include=\"*.gd\" --include=\"*.tscn\" .)"
+      "Bash(grep -riln \"animation\" --include=\"*.gd\" --include=\"*.tscn\" .)",
+      "PowerShell(& \"C:\\\\Users\\\\nickw\\\\Documents\\\\FullSwordDemo\\\\append_session9.ps1\")",
+      "Bash(python3 -c ' *)",
+      "Bash(find . -iname \"*.glb\" -not -path \"./.git/*\")",
+      "Bash(find . -iname \"*.glb.import\" -not -path \"./.git/*\")",
+      "Bash(wc -c characters/UAL2_Standard.glb.import.bonemapline.txt)",
+      "Bash(awk 'NR==24717{print length\\($0\\)}' characters/UAL2_Standard.glb.import)",
+      "Bash(awk 'NR==24718{print length\\($0\\)}' characters/UAL2_Standard.glb.import)",
+      "Bash(awk 'NR==39109{print length\\($0\\)}' characters_quaternius/UAL1_Standard.glb.import)",
+      "Bash(awk 'NR==39110{print length\\($0\\)}' characters_quaternius/UAL1_Standard.glb.import)",
+      "Bash(sed -n '24717,24718p' characters/UAL2_Standard.glb.import)",
+      "Bash(sed -n '39109,39110p' characters_quaternius/UAL1_Standard.glb.import)",
+      "Read(//tmp/**)",
+      "Bash(find . -iname \"*.animlib\" -not -path \"./.git/*\")",
+      "Bash(find . -iname \"*animation*\" -not -path \"./.git/*\" -not -path \"./.godot/*\")",
+      "Bash(git ls-tree *)",
+      "Bash(find . -name \"UAL2.glb.import\" -not -path \"./.git/*\")",
+      "Bash(find . -iname \"UAL2.glb*\" -not -path \"./.git/*\")",
+      "Bash(find . -iname \"*UAL2*\" -not -path \"./.git/*\")",
+      "Bash(certutil -hashfile characters/UAL1.glb.import MD5)",
+      "Bash(certutil -hashfile characters/UAL2.glb.import MD5)",
+      "Bash(findstr /v \"hash CertUtil\")",
+      "Bash(grep -E \"^\\(Sword|Bandage|Idle_FoldArms|Zombie_Walk_Fwd\\)$\")",
+      "Bash(xxd .godot/imported/UAL2.glb-7a0f165dee430da74ddd7d6d2a68c5f2.scn)",
+      "mcp__godot__get_project_info",
+      "mcp__godot__add_node",
+      "mcp__godot__save_scene",
+      "Bash(git checkout *)"
     ]
   }
 }
