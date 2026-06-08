@@ -1,38 +1,31 @@
-# Ragdoll Physics
+﻿# Full Sword Demo
 
-This demo includes an example of ragdoll simulation for characters.
+Physics-based melee combat prototype inspired by Half Sword.
+Built in Godot 4 with Jolt physics.
 
-The ragdoll setup in this demo was performed by following the [Ragdoll system](https://docs.godotengine.org/en/stable/tutorials/physics/ragdoll_system.html)
-tutorial. The character script also has an `initial_velocity` variable implemented,
-which will give an impulse to all bones part of the ragdoll system.
-This initial impulse is typically used in games to make ragdoll effects more impactful,
-e.g. giving additional recoil after taking a punch.
+## What This Is
+A prototype exploring hybrid ragdoll combat — animation-driven movement
+with physics-driven hit response. Not a finished game.
 
-Impact sounds are played according to the impact speed, and are played with
-reduced pitch when slow motion mode is engaged. This uses
-`AudioServer.playback_speed_scale` which affects all audio,
-so in a more complex project, you would want to use
-[audio buses](https://docs.godotengine.org/en/stable/tutorials/audio/audio_buses.html)
-which can make the effect only apply to certain sounds. This can be used to keep
-music unaffected by the pitch shifting effect.
+## Running the Project
+Open in Godot 4.4+. Run ragdoll_physics.tscn (F5).
 
-Character models use outlines provided by the BaseMaterial3D **Stencil > Mode**
-property. The scene's static geometry is designed using CSG nodes and is baked to a
-static mesh and collision to improve load times and allow for global illumination
-with LightmapGI.
+## Controls
+- WASD — move
+- Shift — sprint
+- Space — jump
+- C — crouch
+- Left Mouse — swing weapon
+- T — ragdoll debug toggle (also triggers nearby dummy — known issue)
+- Mouse — camera orbit
+- Scroll Wheel — camera zoom
 
-Controls:
+## Project Structure
+- character_movement.gd — RigidBody3D locomotion + animation state
+- quaternius_ragdoll.gd — ragdoll controller (stagger/death/influence)
+- weapon_controller.gd — swing arc, hitbox enable/disable
+- characters_quaternius/ — Quaternius Superhero Male rig + ragdoll scene
+- characters/ — UAL1.glb, UAL2.glb animation source assets
 
-- <kbd>Space</kbd>: Add a ragdoll at the mouse cursor position
-- <kbd>Shift</kbd> (hold): Enable slow motion mode (1/4 speed)
-- <kbd>R</kbd>: Reset ragdoll simulation and remove user-placed ragdolls
-- <kbd>Right Mouse Button</kbd>: Orbit camera
-- <kbd>Mouse Wheel</kbd>: Zoom
-
-Language: GDScript
-
-Renderer: Forward+
-
-## Screenshots
-
-![Screenshot](screenshots/ragdoll_physics.webp)
+## Session Notes
+See SESSION_NOTES.md for full development history.
