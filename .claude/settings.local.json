@@ -33,7 +33,16 @@
       "Bash(git checkout *)",
       "Bash(powershell -Command ' *)",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(grep -oP '^\"[A-Za-z_0-9]+\": \\\\{$' UAL1.glb.import)",
+      "Bash(grep -cP '^\"[A-Za-z_0-9]+\": \\\\{$' UAL1.glb.import)",
+      "Bash(grep -cP '^\"[A-Za-z_0-9]+\": \\\\{$' UAL1_Standard.glb.import)",
+      "Bash(grep -oP '^\"[A-Za-z_0-9]+\": \\\\{$' UAL1_Standard.glb.import)",
+      "Bash(xxd)",
+      "Bash(grep -a -o -P '\"name\":\"[A-Za-z0-9_:. -]{1,40}\"' UAL1.glb)",
+      "Bash(grep -a -o -P '\"name\":\"[a-z][a-z0-9_]{1,30}\"' UAL1.glb)",
+      "Bash(grep -a -o -P '\"name\":\"[a-z][a-z0-9_]{1,30}\"' UAL1_Standard.glb)",
+      "Bash(grep -a -o -P '\"name\":\"\\(root|pelvis|spine_01\\)\"[^}]{0,200}' UAL1.glb)"
     ]
   }
 }

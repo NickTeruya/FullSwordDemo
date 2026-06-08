@@ -16,6 +16,7 @@ var _mesh: Node3D
 var _facing_angle: float = 0.0
 var _grounded: bool = false
 var _crouching: bool = false
+var _anim_player: AnimationPlayer = null
 
 
 func _ready() -> void:
@@ -24,6 +25,9 @@ func _ready() -> void:
 	_mesh = get_node_or_null("QuaterniusRagdoll")
 	if _mesh:
 		_facing_angle = _mesh.rotation.y
+	_anim_player = find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if not _anim_player:
+		push_warning("character_movement.gd: AnimationPlayer not found")
 
 
 func _physics_process(delta: float) -> void:
@@ -54,6 +58,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("move_right"):
 		input_dir += right
 
+	_crouching = Input.is_physical_key_pressed(KEY_C)
+
 	# Compute target horizontal velocity
 	var target_horizontal := Vector3.ZERO
 	if input_dir.length_squared() > 0.01:
@@ -78,6 +84,8 @@ func _physics_process(delta: float) -> void:
 	if _mesh:
 		_mesh.rotation.y = lerp_angle(_mesh.rotation.y, _facing_angle, TURN_SPEED * delta)
 
+	_update_animation()
+
 
 func _check_grounded() -> bool:
 	var space := get_world_3d().direct_space_state
@@ -86,3 +94,26 @@ func _check_grounded() -> bool:
 	var params := PhysicsRayQueryParameters3D.create(from, to)
 	params.exclude = [get_rid()]
 	return not space.intersect_ray(params).is_empty()
+
+
+func _update_animation() -> void:
+	if not _anim_player:
+		return
+	var horizontal_velocity: Vector2 = Vector2(linear_velocity.x, linear_velocity.z)
+	var is_moving: bool = horizontal_velocity.length() > 0.2
+	var is_sprinting: bool = Input.is_physical_key_pressed(KEY_SHIFT) and not _crouching
+	var new_anim: String
+	if not _grounded:
+		new_anim = "Jump"
+	elif _crouching and is_moving:
+		new_anim = "Crouch_Fwd"
+	elif _crouching:
+		new_anim = "Crouch_Idle"
+	elif is_sprinting:
+		new_anim = "Sprint"
+	elif is_moving:
+		new_anim = "Walk"
+	else:
+		new_anim = "Idle"
+	if _anim_player.current_animation != new_anim:
+		_anim_player.play(new_anim)
