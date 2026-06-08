@@ -61,7 +61,22 @@
       "Bash(python3 temp_verify_notes.py)",
       "Bash(PYTHONIOENCODING=utf-8 python3 -c ' *)",
       "Bash(PYTHONIOENCODING=utf-8 python3 temp_repair_notes.py)",
-      "PowerShell(cmd /c 'dir \"C:\\\\Users\\\\nickw\\\\Documents\\\\FullSwordDemo\\\\Modular Character Outfits - Fantasy[Standard]\" /s /b /a:-d | findstr /i \"\\\\.glb\\\\|\\\\.gltf\\\\|\\\\.fbx\"')"
+      "PowerShell(cmd /c 'dir \"C:\\\\Users\\\\nickw\\\\Documents\\\\FullSwordDemo\\\\Modular Character Outfits - Fantasy[Standard]\" /s /b /a:-d | findstr /i \"\\\\.glb\\\\|\\\\.gltf\\\\|\\\\.fbx\"')",
+      "Bash(ls -la characters/)",
+      "Bash(find . -iname \"*ranger*\" -not -path \"*/.godot/*\")",
+      "Bash(find . -iname \"quaternius_ragdoll.tscn\" -not -path \"*/.godot/*\")",
+      "Bash(echo \"exit code: $?\")",
+      "Bash(sort -t= -k2 -n -u)",
+      "Bash(python3 *)",
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:forum.godotengine.org)",
+      "WebFetch(domain:godotforums.org)",
+      "Bash(curl -s \"https://raw.githubusercontent.com/godotengine/godot/master/scene/3d/skeleton_3d.cpp\")",
+      "Bash(curl -s \"https://raw.githubusercontent.com/godotengine/godot/master/scene/resources/skin.cpp\")",
+      "Bash(curl -s \"https://raw.githubusercontent.com/godotengine/godot/master/scene/resources/3d/skin.cpp\" -o /tmp/skin.cpp)",
+      "Bash(curl -s \"https://raw.githubusercontent.com/godotengine/godot/master/scene/resources/3d/skin.h\")",
+      "WebFetch(domain:gist.github.com)"
     ]
   }
 }

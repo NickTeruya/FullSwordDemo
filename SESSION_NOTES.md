@@ -834,3 +834,37 @@ glb ownership problem identified and solved with code-based alternative.
 - fix: dummy target grounded at Y=0.5
 
 **Tagged:** ready for visual polish pass
+## Session 14 — Movement Feel + Outfit Swap Attempt
+
+### Completed
+**Movement architecture fixes:**
+- Added lerp-based horizontal acceleration (`movement_acceleration` export, default 20.0) replacing instant velocity snap
+- Added velocity zero-out on large direction reversals: if angle between mesh facing and input direction > 90°, `cur_horizontal` resets to Vector2.ZERO before lerp — eliminates ground-covering arc on reversal
+- Tuned exports: `turn_speed = 20.0`, `max_turn_degrees = 65.0`, `movement_acceleration = 20.0`
+- Diagnosed orbit root cause: PhysicalBone3D nodes are simulated in world space and do not follow parent node rotation — this is a known Godot engine limitation (open since Godot 3, unresolved in 4.6). No clean fix without abandoning continuous simulation model. Accepted as known artifact.
+- Reverted two failed architecture attempts: (1) move-in-mesh-forward-direction, (2) rotate RigidBody3D transform.basis directly. Both made orbit worse or introduced new bugs.
+
+**Outfit swap — partial:**
+- Downloaded Quaternius Modular Character Outfits Fantasy (Standard, free tier)
+- Moved extracted zip outside project root to prevent Godot bulk-importing FBX files
+- Copied glTF outfits + companion .bin + textures to `res://assets/fantasy_outfits/`
+- All 4 outfits imported cleanly (Male/Female Peasant/Ranger)
+- Identified blocker: each Ranger gltf ships with its own Skeleton3D — cannot be drag-dropped onto GeneralSkeleton across instanced scene boundaries
+
+### Known Issues / Carried Forward
+- Orbit artifact on direction change is permanent under current architecture
+- Outfit swap blocked — needs inherited scene approach
+
+### Session 15 Plan
+1. Outfit swap — right-click Male_Ranger_Body.gltf → New Inherited Scene, delete internal Armature/Skeleton3D, re-parent MeshInstance3D nodes (Male_Ranger_Body, Belt_1, Belt_2) directly under GeneralSkeleton, set Skeleton property to GeneralSkeleton. Repeat for Arms, Legs, Feet, Head, Pauldron.
+2. Environment — castle courtyard CSG pass (stone floor, low walls, directional light tweak)
+3. README draft
+4. Repo cleanup
+
+### File State
+- `character_movement.gd` — movement_acceleration, velocity zero on reversal, turn speed tuned
+- `res://assets/fantasy_outfits/` — 4 gltf outfits + textures imported, not yet wired to rig
+- `quaternius_ragdoll.tscn` — Mannequin visible, no Ranger nodes attached (cleaned up end of session)
+
+### Tags
+ready-for-outfit-swap, ready-for-environment-pass
