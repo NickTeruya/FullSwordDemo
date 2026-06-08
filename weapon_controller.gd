@@ -16,6 +16,9 @@ extends Node
 @export var grip_rotation: Vector3 = Vector3(-100.0, 0.0, 0.0)
 @export var grip_position: Vector3 = Vector3(0.0, 0.5, 0.0)
 
+@export var hitbox_start_pct: float = 0.3
+@export var hitbox_end_pct: float = 0.7
+
 ## NodePath to the active camera. Used to orient the swing arc to the
 ## camera's look direction (yaw + pitch) so swings aim where you look.
 @export var camera_path: NodePath
@@ -88,6 +91,13 @@ func _physics_process(delta: float) -> void:
 		var grip_offset := Transform3D(Basis.from_euler(grip_rotation * PI / 180.0), grip_position)
 		_weapon.global_transform = weapon_holder.global_transform * grip_offset
 
+	if is_attacking and _anim_player:
+		var pct := _anim_player.current_animation_position / _anim_player.current_animation_length
+		if pct >= hitbox_start_pct and pct < hitbox_end_pct:
+			enable_hitbox()
+		else:
+			disable_hitbox()
+
 	# Input: left-click triggers swing
 	if Input.is_action_just_pressed("attack") and not _is_swinging and _cooldown_remaining <= 0.0:
 		_start_swing()
@@ -97,7 +107,6 @@ func _start_swing() -> void:
 	_is_swinging = true
 	is_attacking = true
 	_cooldown_remaining = weapon_resource.swing_cooldown
-	_set_hitbox_active(true)
 	if _anim_player:
 		var anim: Animation = _anim_player.get_animation(&"Sword_Attack")
 		if anim:
@@ -115,7 +124,7 @@ func _on_animation_finished(anim_name: StringName) -> void:
 func _end_swing() -> void:
 	_is_swinging = false
 	is_attacking = false
-	_set_hitbox_active(false)
+	disable_hitbox()
 	if _weapon:
 		_weapon.rotation = Vector3.ZERO
 	print("[WeaponController] Swing ended")
@@ -130,3 +139,11 @@ func _set_hitbox_active(active: bool) -> void:
 	for child: Node in _hit_area.get_children():
 		if child is CollisionShape3D:
 			child.disabled = not active
+
+
+func enable_hitbox() -> void:
+	_set_hitbox_active(true)
+
+
+func disable_hitbox() -> void:
+	_set_hitbox_active(false)

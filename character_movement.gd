@@ -6,7 +6,8 @@ signal landed
 const MOVE_SPEED: float = 5.0
 const SPRINT_MULT: float = 2.0
 const CROUCH_MULT: float = 0.6
-const TURN_SPEED: float = 12.0
+@export var turn_speed: float = 6.0
+@export var max_turn_degrees: float = 15.0
 const JUMP_VELOCITY: float = 8.0
 const GROUND_RAY_LENGTH: float = 1.05
 
@@ -84,7 +85,10 @@ func _physics_process(delta: float) -> void:
 
 	# Rotate mesh to face movement direction
 	if _mesh:
-		_mesh.rotation.y = lerp_angle(_mesh.rotation.y, _facing_angle, TURN_SPEED * delta)
+		var angle_diff := angle_difference(_mesh.rotation.y, _facing_angle)
+		var max_turn_rad := deg_to_rad(max_turn_degrees)
+		var clamped_diff := clampf(angle_diff, -max_turn_rad, max_turn_rad)
+		_mesh.rotation.y = _mesh.rotation.y + clamped_diff * turn_speed * delta
 
 	_update_animation()
 
