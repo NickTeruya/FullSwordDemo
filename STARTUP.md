@@ -171,6 +171,7 @@ In Claude Code:
 - `/btw` — ask a side question without interrupting current work
 
 Git, from project root:
+> ⚠️ PowerShell does not support && as a command separator. Run git commands one at a time, or use semicolons: `git add -A; git commit -m "..."`
 - `git status` — what's changed
 - `git log --oneline -10` — recent milestones
 - `git tag` — list milestone tags

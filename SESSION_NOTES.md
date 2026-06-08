@@ -626,6 +626,40 @@ Answer these three questions first, then decide the integration path.
 - Confirmed UAL1.glb contains expanded locomotion set: 56 clips including Climb, Crawl, Crouch variants, Jog directions, plus Sword_Attack/Sword_Idle (visible in Advanced Import)
 - Decided on animation-driven architecture: BoneAttachment3D follows bone (override_pose=OFF), animation drives hand, weapon follows hand, hitbox toggled via AnimationPlayer Method Call Tracks
 - Added WeaponAttachment (BoneAttachment3D, bone_name=RightHand, override_pose=OFF) to quaternius_ragdoll.tscn under GeneralSkeleton — done via Godot editor GUI (MCP save_scene corrupted the file; reverted via git checkout)
+
+## Session 12 — Animation-Driven Sword Swing
+
+**Outcome:** ✅ Full animation-driven combat loop. Sword_Attack animation drives the swing, sword tracks the hand bone, hit detection confirmed working.
+
+### What We Did
+
+**UAL1.glb retarget audit**
+- Confirmed UAL1_Standard.glb (not UAL1.glb) was the active animation source
+- Neither UAL2_Standard nor UAL1_Standard contained Sword* clips — full versions only
+- UAL1.glb Advanced Import opened; BoneMap was already configured (false negative on earlier grep). Reimport confirmed green auto-mapping on all body bones; LeftEye/RightEye/Jaw warnings expected and harmless
+- Decision: stay on UAL1_Standard as source — AnimationPlayer already had Sword_Attack, Sword_Attack_RM, Sword_Idle accessible at runtime
+
+**Animation-driven swing (weapon_controller.gd)**
+- Removed scripted arc (_update_swing, _swing_time_remaining, manual rotation)
+- _start_swing() now plays Sword_Attack on AnimationPlayer; sets loop_mode=LOOP_NONE at call time
+- animation_finished signal drives _end_swing() via _on_animation_finished()
+- is_attacking public flag added; character_movement._update_animation() guards on it to prevent locomotion animations interrupting the swing
+- Root cause of hitbox not moving: frozen RigidBody3D doesn't follow parent transform. Fix: sync _weapon.global_transform to weapon_holder.global_transform every physics frame
+
+### Key Technical Findings
+- **Frozen RigidBody3D ignores parent transform.** freeze=true makes the body kinematic but it won't track a moving parent. Must manually sync global_transform each frame.
+- **AnimationPlayer interrupts itself.** character_movement._update_animation() runs every physics frame and overrides any animation played by WeaponController. Guard with is_attacking flag.
+- **loop_mode must be set at runtime.** get_animation(&"name").loop_mode = Animation.LOOP_NONE before play() — animation_finished never emits on a looping animation.
+- **PowerShell && separator.** Does not work in PowerShell. Use semicolons or separate commands. Documented in STARTUP.md.
+
+### Design Decision
+- Attacking from crouch stands the character up and plays Sword_Attack — intentional. Committing to a swing breaks your stance. Consistent with high-stakes-per-exchange design pillar.
+
+### Deferred to Session 13
+1. Sword grip tuning — sword centered on hand, needs local offset/rotation against animated rig
+2. Method Call Tracks — hitbox enable/disable synced to specific animation frames
+3. Sword_Idle animation for held-weapon stance
+4. Swing feel — Sword_Attack_RM as alternative, blending into Sword_Idle on completion
 - Updated ragdoll_physics.tscn: deleted WeaponHolder Node3D, updated WeaponController NodePath to point at WeaponAttachment
 - Updated weapon_controller.gd: removed all weapon_holder.basis writes, now writes _weapon.global_basis directly. Removed dead _holder_original_basis variable.
 
