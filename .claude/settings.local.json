@@ -54,7 +54,13 @@
       "Bash(exit 0)",
       "Bash(timeout 4 cmd /c \"exit 0\")",
       "WebFetch(domain:docs.godotengine.org)",
-      "Bash(powershell -Command \"\\(Get-Content 'SESSION_NOTES.md' | Measure-Object -Line\\).Lines\")"
+      "Bash(powershell -Command \"\\(Get-Content 'SESSION_NOTES.md' | Measure-Object -Line\\).Lines\")",
+      "Bash(sed -n '438,444p' SESSION_NOTES.md)",
+      "Bash(sed -n '555,560p' SESSION_NOTES.md)",
+      "PowerShell(& \"C:\\\\Users\\\\nickw\\\\Documents\\\\FullSwordDemo\\\\temp_append_notes.ps1\")",
+      "Bash(python3 temp_verify_notes.py)",
+      "Bash(PYTHONIOENCODING=utf-8 python3 -c ' *)",
+      "Bash(PYTHONIOENCODING=utf-8 python3 temp_repair_notes.py)"
     ]
   }
 }

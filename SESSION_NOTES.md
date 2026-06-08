@@ -759,3 +759,78 @@ full locomotion animation state machine running.
    Depends on Step 3.
 5. **Two-hit death anomaly** — carried from Session 9, not investigated.
 6. **Foot joint spinning** — carried from Session 9, not investigated.
+
+## Session 13 — Visual Polish + Combat Feel Tuning
+
+**Outcome:** ✅ Five improvements landed. Dummy grounded, grip tuned, hitbox
+timing synced to animation playback, turn speed smoothed, Method Call Track
+glb ownership problem identified and solved with code-based alternative.
+
+### What Was Built
+
+**Sword grip offset**
+- Added grip_rotation: Vector3 and grip_position: Vector3 exports to
+  weapon_controller.gd
+- Grip offset composed into per-frame global_transform sync:
+  var grip_offset := Transform3D(Basis.from_euler(grip_rotation * PI / 180.0), grip_position)
+  _weapon.global_transform = weapon_holder.global_transform * grip_offset
+- Removed dead spawn-time _weapon.position = Vector3(0, 0, 1.0) line
+- Tuned live in Inspector: grip_rotation=(-100, 0, 0), grip_position=(0, 0.5, 0)
+- Locked in as script defaults
+
+**Hitbox timing via playback position**
+- Added enable_hitbox() and disable_hitbox() public methods wrapping
+  _set_hitbox_active() — preserves Dre Dyson fix
+- Added hitbox_start_pct: float = 0.2 and hitbox_end_pct: float = 0.7 exports
+- _physics_process polls animation playback percentage each frame when
+  is_attacking is true; enables/disables hitbox based on thresholds
+- Replaces previous toggle-at-swing-start/end approach
+- Tuned live: hitbox_start_pct=0.2 confirmed, end_pct=0.7 kept
+
+**Method Call Track decision**
+- Attempted GUI approach; Godot blocked editing UAL1_Standard.glb AnimationPlayer
+- Researched: confirmed glb-owned AnimationPlayers delete custom tracks on
+  save/reimport — known Godot 4 issue
+- Decision: code-based playback percentage approach keeps the glb reimport
+  door open; Method Call Tracks deferred indefinitely
+
+**Turn speed smoothing**
+- Added MAX_TURN_PER_FRAME clamp to prevent 180-degree snap on W->S reversal
+- Converted TURN_SPEED and MAX_TURN_PER_FRAME to @export vars for live tuning
+- Tuned: turn_speed=6.0, max_turn_degrees=15.0
+- Locked in as script defaults
+
+**Dummy target grounded**
+- DummyTarget Y position tuned from 1.0 -> 0.5 in ragdoll_physics.tscn
+- Iterative nudge process; 0.5 confirmed visually correct
+
+### Key Technical Findings
+- **Grip offset must be composed into the sync line.**
+  _weapon.global_transform = weapon_holder.global_transform * grip_offset
+  Setting position/rotation before or after the sync is overwritten.
+- **glb AnimationPlayer ownership blocks Method Call Tracks.** Custom tracks
+  added to a glb-inherited AnimationPlayer are deleted on save. Fix is either
+  "Make Local" (loses reimport) or code-based timing (our choice).
+- **Hitbox timing via playback pct is cleaner than Method Call Tracks** for
+  our architecture — no GUI track editing, no glb ownership issues, fully
+  tunable via exports.
+- **Division-by-zero guard noted:** current_animation_length could be 0.0 on
+  first physics frame after _start_swing(). Not triggered in current flow but
+  worth watching if inf/nan warnings appear.
+
+### Strategic Decisions
+- Quaternius Modular Character Outfits - Fantasy identified as next visual
+  step — same rig, same UAL animations, free CC0, mesh swap only
+- Near-term goal clarified: publish to public GitHub as portfolio/resume piece
+  demonstrating agentic workflow with non-coder staff engineer background
+- Long-term goal: eventually start fresh with cleaner architecture and defined
+  asset pipeline, using this prototype as the knowledge base
+- Session 14 plan: outfit swap + environment improvement to get prototype
+  to presentable state, then README + repo cleanup + publish
+
+### Commits This Session
+- feat: grip offset exports, sword rotation tuned to hand
+- feat: hitbox timing, turn speed feel
+- fix: dummy target grounded at Y=0.5
+
+**Tagged:** ready for visual polish pass

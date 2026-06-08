@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cwqftbaptppxe" path="res://characters_quaternius/quaternius_ragdoll.tscn" id="5_opehl"]
 [ext_resource type="Resource" uid="uid://ceufw5tfdx385" path="res://sword.tres" id="6_jri33"]
 [ext_resource type="PackedScene" uid="uid://b88wxx1xt1sk2" path="res://weapon.tscn" id="7_rchwf"]
-[ext_resource type="PackedScene" path="res://dummy_target.tscn" id="8_dmytg"]
+[ext_resource type="PackedScene" uid="uid://cbrhu4piiqatb" path="res://dummy_target.tscn" id="8_dmytg"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_kpc8n"]
 
@@ -75,6 +75,9 @@ gravity_scale = 3.0
 center_of_mass_mode = 1
 inertia = Vector3(10, 10, 10)
 script = ExtResource("3_1hr0i")
+turn_speed = 20.0
+max_turn_degrees = 65.0
+movement_acceleration = 20.0
 camera_pivot = NodePath("../CameraPivot")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Character" unique_id=1899995270]

@@ -8,6 +8,7 @@ const SPRINT_MULT: float = 2.0
 const CROUCH_MULT: float = 0.6
 @export var turn_speed: float = 6.0
 @export var max_turn_degrees: float = 15.0
+@export var movement_acceleration: float = 12.0
 const JUMP_VELOCITY: float = 8.0
 const GROUND_RAY_LENGTH: float = 1.05
 
@@ -81,14 +82,22 @@ func _physics_process(delta: float) -> void:
 		_grounded = false
 		jumped.emit()
 
-	linear_velocity = new_velocity
+	var new_horizontal := Vector2(new_velocity.x, new_velocity.z)
+	var cur_horizontal := Vector2(linear_velocity.x, linear_velocity.z)
+	if _mesh and input_dir.length_squared() > 0.01:
+		var delta_angle: float = abs(angle_difference(_mesh.rotation.y, _facing_angle))
+		if delta_angle > deg_to_rad(90.0):
+			cur_horizontal = Vector2.ZERO
+	var lerped := cur_horizontal.lerp(new_horizontal, movement_acceleration * delta)
+	linear_velocity = Vector3(lerped.x, new_velocity.y, lerped.y)
 
 	# Rotate mesh to face movement direction
 	if _mesh:
 		var angle_diff := angle_difference(_mesh.rotation.y, _facing_angle)
 		var max_turn_rad := deg_to_rad(max_turn_degrees)
 		var clamped_diff := clampf(angle_diff, -max_turn_rad, max_turn_rad)
-		_mesh.rotation.y = _mesh.rotation.y + clamped_diff * turn_speed * delta
+		var effective_turn_speed: float = turn_speed
+		_mesh.rotation.y = _mesh.rotation.y + clamped_diff * effective_turn_speed * delta
 
 	_update_animation()
 
