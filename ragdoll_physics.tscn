@@ -82,6 +82,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_sx4et")
 
 [node name="QuaterniusRagdoll" parent="Character" unique_id=1371072028 instance=ExtResource("5_opehl")]
+death_collapse_duration = 1.6
 
 [node name="WeaponHolder" type="Node3D" parent="Character" unique_id=1060808481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.2, 0)

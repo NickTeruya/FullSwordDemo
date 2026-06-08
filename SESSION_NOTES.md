@@ -438,3 +438,119 @@ runtime with no error, just a confusing "feature doesn't work" symptom.
 - Impulse tuning pass — directional hits confirmed working, magnitude
   and feel not yet tuned
 - Per-bone hurtboxes
+
+## Session 8 — Impulse Tuning + Stagger System + Death State
+
+**Outcome:** ✅ Three milestones committed. Full combat loop now has
+stagger, death ragdoll, and post-death body interaction.
+
+**Tagged:** milestone/stagger-system, milestone/death-state
+
+### What Was Built
+
+**Impulse diagnostic pass**
+- Added bone_mass to ragdoll diagnostic prints
+- Confirmed all bones at mass=1.0 (no per-bone mass set — uniform,
+  not a bug)
+- Confirmed impulse magnitude consistently ~15.0 at old values;
+  tuned sword.tres impulse_strength down to 4.0
+- Stale-mass bug (apply_impulse uses outdated mass within 2 physics
+  frames) investigated — not the issue here since bones genuinely
+  have no per-bone mass assigned
+- Added second await physics_frame in activate_ragdoll first-activation
+  branch as precaution (kept)
+
+**Stagger system**
+- Added @export var stagger_threshold: float = 3.0 and ragdoll_threshold:
+  float = 8.0 to quaternius_ragdoll.gd
+- activate_ragdoll() converted to threshold router:
+  - ragdoll_active → re-hit branch (unchanged)
+  - magnitude >= ragdoll_threshold → full ragdoll
+  - magnitude >= stagger_threshold → _do_stagger()
+  - else → glancing blow, no-op
+- _do_stagger(): sets influence=0.6, applies impulse to nearest bone,
+  tweens influence back to 0.0 over 0.5s via named callback
+  _on_stagger_complete()
+- is_simulating() does NOT exist on PhysicalBoneSimulator3D in
+  Godot 4.6.3 despite some docs suggesting it does — removed
+
+**Continuous simulation model (key architectural decision)**
+- physical_bones_start_simulation() now called once in _ready() with
+  influence=0.0
+- Simulation runs continuously; influence is the only lever touched
+  for stagger and ragdoll — never start/stop during stagger
+- Fixes two problems simultaneously:
+  - T-pose snap on stagger recovery (physical_bones_stop_simulation
+    always snaps to rest pose — confirmed engine behavior, not a bug)
+  - Floating/lifted start on stagger (cold-start displacement when
+    simulation initialized from rest pose)
+- _on_stagger_complete() is intentionally empty — influence returning
+  to 0.0 is sufficient, animation reasserts automatically
+- Full ragdoll activation now sets influence=1.0 and pauses
+  AnimationPlayer (no longer calls start_simulation)
+
+**Stagger tween conflict fix**
+- Full ragdoll activation branch kills _stagger_tween before setting
+  influence=1.0 to prevent tween fighting ragdoll activation
+- Redundant simulator.influence=0.0 line also present before the
+  influence=1.0 set — harmless, flagged for next audit pass
+
+**Death state**
+- dummy_target.gd: when _health <= 0, clamp to 0, build
+  death_impulse = impulse.normalized() * 20.0, call activate_ragdoll
+  with death impulse, return early
+- Dead-state guard at top of take_damage(): if _health <= 0, forward
+  impulse to ragdoll re-hit branch (body interaction) and return —
+  skips all damage/death logic
+- Post-death body interaction confirmed working via re-hit branch
+
+**T-key debug toggle**
+- Converted from start/stop simulation to influence-based toggle to
+  match continuous simulation model
+- Toggle-off: ragdoll_active=false, influence=0.0, anim_player.play()
+- Toggle-on: synthetic impulse Vector3(0,0,5)*ragdoll_threshold routed
+  through activate_ragdoll()
+- Known issue: T key also triggers ragdoll on nearby dummy — synthetic
+  impulse hit_position=global_position, dummy hurtbox is close.
+  Debug tool only, not blocking.
+
+### Key Technical Findings
+
+- **is_simulating() does not exist** on PhysicalBoneSimulator3D in
+  Godot 4.6.3. Community docs referenced a mirror that was out of date.
+  Always verify against autocomplete or the engine source.
+- **physical_bones_stop_simulation() always T-pose snaps** — confirmed
+  engine behavior. The fix is never calling stop_simulation during
+  stagger; continuous simulation + influence=0.0 is indistinguishable
+  from no simulation visually.
+- **Tween conflict pattern** — if a tween is writing to a property
+  (influence) and another system also sets that property, the tween
+  wins frame-by-frame. Always kill active tweens before taking over
+  a property.
+- **Death impulse scaling** — impulse.normalized() * 20.0 guarantees
+  ragdoll threshold crossing regardless of hit direction. Scalar is
+  tunable; 20.0 chosen to clear ragdoll_threshold=8.0 by wide margin.
+- **README.md** in project root is the original Godot ragdoll demo
+  README — describes stock demo controls, not Full Sword Demo.
+  Exclude from Claude Code startup prompts; replace or delete eventually.
+
+### Deferred to Session 9
+
+1. **Death ragdoll feel** — instant collapse on kill (influence 0→1
+   instantaneously). Fix: tween influence from 0.0 to 1.0 over ~0.15s
+   on death activation. One prompt.
+2. **Per-bone mass tuning** — all bones at mass=1.0. Setting heavier
+   mass on torso/hips vs lighter on hands/feet would give differentiated
+   physical reactions. Architecture already supports it.
+3. **Stagger feel tuning** — influence value (0.6), tween duration
+   (0.5s), possible upward component. All in quaternius_ragdoll.gd
+   exports.
+4. **Redundant influence=0.0** in ragdoll activation branch — cleanup
+   for next audit pass.
+5. **dummy_target.tscn UID warning** — pre-existing, benign, still
+   on the list.
+6. **Dead ui_text_backspace branch** in _unhandled_input() — no-op
+   leftover, remove next audit pass.
+7. **Weapon position** — WeaponHolder at guessed (0.4, 1.2, 0), no
+   BoneAttachment3D. Defer until rigged character with hand bone.
+8. **Per-bone hurtboxes** — head/chest critical, limbs chip per spec.

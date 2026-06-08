@@ -7,6 +7,7 @@ var ragdoll_active: bool = false
 
 @export var stagger_threshold: float = 3.0
 @export var ragdoll_threshold: float = 8.0
+@export var death_collapse_duration: float = 1.2
 var _stagger_tween: Tween
 
 func _ready() -> void:
@@ -92,16 +93,18 @@ func activate_ragdoll(impulse: Vector3, hit_position: Vector3) -> void:
 		print("[Ragdoll] re-hit → bone=", nearest_bone.name, " impulse=", impulse, " offset_mag=", offset.length())
 		return
 	elif impulse.length() >= ragdoll_threshold:
+		print("[DeathTween] entering full-ragdoll branch")
 		if _stagger_tween and _stagger_tween.is_running():
 			_stagger_tween.kill()
-		simulator.influence = 0.0
 		ragdoll_active = true
 		var anim_player: AnimationPlayer = find_child("AnimationPlayer", true, false) as AnimationPlayer
 		if anim_player:
 			anim_player.pause()
-		simulator.influence = 1.0
-		await get_tree().physics_frame
-		await get_tree().physics_frame
+		var death_tween := create_tween()
+		death_tween.set_ease(Tween.EASE_OUT)
+		death_tween.set_trans(Tween.TRANS_SINE)
+		death_tween.tween_property(simulator, "influence", 1.0, death_collapse_duration)
+		print("[DeathTween] started — duration=", death_collapse_duration)
 
 		var nearest_bone: PhysicalBone3D = _find_nearest_bone(hit_position)
 		if nearest_bone == null:
