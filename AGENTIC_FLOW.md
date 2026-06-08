@@ -253,3 +253,13 @@ Pattern:
 3. Verify output with a Python read — open(file, encoding='utf-8')
 4. If mojibake found, repair with Python write — open(file, 'w', encoding='utf-8')
 5. Delete temp .ps1
+
+## Additional Conventions
+
+### Scene Tab Collision Protocol
+
+Before any Claude Code text-edit to a .tscn file, close that scene's
+tab in Godot first, OR after the edit right-click the tab → Reload
+Saved Scene before any Inspector interaction or GUI save. Applies to
+all scenes. Godot saves its in-memory state on Ctrl+S — any open tab
+silently overwrites a disk edit.

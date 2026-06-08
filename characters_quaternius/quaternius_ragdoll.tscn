@@ -435,9 +435,8 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_r71oj")
 
 [node name="WeaponAttachment" type="BoneAttachment3D" parent="UAL1_Standard/Armature/GeneralSkeleton" parent_id_path=PackedInt32Array(827773154, 1218531756) index="2" unique_id=173945834]
-transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, -0.73889995, 1.4408, -0.06540011)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
 bone_name = "RightHand"
 bone_idx = 34
-override_pose = true
 
 [editable path="UAL1_Standard"]

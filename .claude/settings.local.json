@@ -30,7 +30,10 @@
       "mcp__godot__get_project_info",
       "mcp__godot__add_node",
       "mcp__godot__save_scene",
-      "Bash(git checkout *)"
+      "Bash(git checkout *)",
+      "Bash(powershell -Command ' *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
     ]
   }
 }

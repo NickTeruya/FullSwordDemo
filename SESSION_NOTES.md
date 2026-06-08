@@ -613,3 +613,38 @@ Before any animation or sword positioning work, audit current state:
    locomotion animations?
 
 Answer these three questions first, then decide the integration path.
+
+## Session 10 — Animation Audit + BoneAttachment3D
+
+**Outcome:** ✅ Sword attached to RightHand bone via BoneAttachment3D. WeaponController no longer writes to the attachment.
+
+### What We Did
+- Audited UAL1 and UAL2 animation assets — discovered UAL2_Standard.glb was the free/standard tier, not the full version
+- Purchased UAL1 Source ($9.99) and UAL2 Source ($14.99) from quaternius.itch.io
+- Dropped UAL1.glb and UAL2.glb (full versions) into res://characters/
+- Confirmed UAL2.glb contains full combat set: Sword_Regular_A/B/C, Sword_Heavy_A/B/C/D, Sword_Light_A/B/C/D, Sword_Block, Sword_Aerial_Combo, etc. (visible in Godot Advanced Import Settings — .import file subresources block not yet populated)
+- Confirmed UAL1.glb contains expanded locomotion set: 56 clips including Climb, Crawl, Crouch variants, Jog directions, plus Sword_Attack/Sword_Idle (visible in Advanced Import)
+- Decided on animation-driven architecture: BoneAttachment3D follows bone (override_pose=OFF), animation drives hand, weapon follows hand, hitbox toggled via AnimationPlayer Method Call Tracks
+- Added WeaponAttachment (BoneAttachment3D, bone_name=RightHand, override_pose=OFF) to quaternius_ragdoll.tscn under GeneralSkeleton — done via Godot editor GUI (MCP save_scene corrupted the file; reverted via git checkout)
+- Updated ragdoll_physics.tscn: deleted WeaponHolder Node3D, updated WeaponController NodePath to point at WeaponAttachment
+- Updated weapon_controller.gd: removed all weapon_holder.basis writes, now writes _weapon.global_basis directly. Removed dead _holder_original_basis variable.
+
+### Key Lessons
+- **MCP save_scene is destructive on scenes with instanced .glb assets.** It bakes the mesh geometry inline, strips UIDs, bumps format version, balloons file size 183×. Never use MCP save_scene on quaternius_ragdoll.tscn or any scene that instances a .glb. GUI save only.
+- **UAL .import subresources don't populate until Advanced Import is opened.** The .import file stub is created on file detection, but the _subresources.animations block only fills after opening Advanced Import Settings in the editor. Running the scene during import prevents the write.
+- **BoneAttachment3D override_pose=OFF is correct for held weapons.** override_pose=ON means the script drives the bone. override_pose=OFF means the bone drives the attachment. For a weapon that follows the hand, OFF is correct.
+- **UAL2 combat clips confirmed present:** Sword_Regular_A/B/C, Sword_Heavy_A/B/C/D, Sword_Light_A/B/C/D, Sword_Block, Sword_UpperCut_RM, Sword_Dash_RM, Sword_GroundPound_RM, Sword_Heavy_Combo, Sword_Regular_Combo, Sword_Aerial_Combo/Idle
+
+### Current State
+- Sword tracks the RightHand bone at runtime ✅
+- Weapon local offset/rotation not yet tuned — sword orientation relative to hand needs adjustment
+- AnimationPlayer still not wired — locomotion clips (Idle/Walk/Sprint/Jump) not playing
+- Animation errors on ragdoll toggle: "Animation not found" — pre-existing, not caused this session
+
+### Session 11 Priorities
+1. Tune weapon local offset/rotation so it looks naturally held
+2. Wire AnimationPlayer with UAL1 locomotion clips (Idle, Walk, Sprint, Jump) — fixes animation errors
+3. Wire Sword_Regular_A as swing animation, replacing the scripted arc
+4. Add AnimationPlayer Method Call Tracks for hitbox enable/disable sync
+
+**Committed:** feat: BoneAttachment3D on RightHand, weapon follows hand bone
