@@ -53,7 +53,8 @@
       "Bash(timeout 3 cmd /c \"exit 0\")",
       "Bash(exit 0)",
       "Bash(timeout 4 cmd /c \"exit 0\")",
-      "WebFetch(domain:docs.godotengine.org)"
+      "WebFetch(domain:docs.godotengine.org)",
+      "Bash(powershell -Command \"\\(Get-Content 'SESSION_NOTES.md' | Measure-Object -Line\\).Lines\")"
     ]
   }
 }

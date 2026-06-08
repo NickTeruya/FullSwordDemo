@@ -13,6 +13,9 @@ extends Node
 ## Node3D positioned where the weapon should appear (right hand area).
 @export var weapon_holder: Node3D
 
+@export var grip_rotation: Vector3 = Vector3(-100.0, 0.0, 0.0)
+@export var grip_position: Vector3 = Vector3(0.0, 0.5, 0.0)
+
 ## NodePath to the active camera. Used to orient the swing arc to the
 ## camera's look direction (yaw + pitch) so swings aim where you look.
 @export var camera_path: NodePath
@@ -49,7 +52,6 @@ func _ready() -> void:
 func _spawn_weapon() -> void:
 	_weapon = weapon_scene.instantiate() as RigidBody3D
 	weapon_holder.add_child(_weapon)
-	_weapon.position = Vector3(0, 0, 1.0)
 
 	# Apply resource stats to the weapon instance
 	_weapon.mass = weapon_resource.mass
@@ -83,7 +85,8 @@ func _physics_process(delta: float) -> void:
 		_cooldown_remaining -= delta
 
 	if _weapon and weapon_holder:
-		_weapon.global_transform = weapon_holder.global_transform
+		var grip_offset := Transform3D(Basis.from_euler(grip_rotation * PI / 180.0), grip_position)
+		_weapon.global_transform = weapon_holder.global_transform * grip_offset
 
 	# Input: left-click triggers swing
 	if Input.is_action_just_pressed("attack") and not _is_swinging and _cooldown_remaining <= 0.0:
