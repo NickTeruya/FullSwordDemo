@@ -17,11 +17,13 @@ var _facing_angle: float = 0.0
 var _grounded: bool = false
 var _crouching: bool = false
 var _anim_player: AnimationPlayer = null
+var _weapon_controller: WeaponController = null
 
 
 func _ready() -> void:
 	if not camera_pivot:
 		camera_pivot = get_parent().get_node_or_null("CameraPivot")
+	_weapon_controller = get_node_or_null("WeaponController") as WeaponController
 	_mesh = get_node_or_null("QuaterniusRagdoll")
 	if _mesh:
 		_facing_angle = _mesh.rotation.y
@@ -98,6 +100,8 @@ func _check_grounded() -> bool:
 
 func _update_animation() -> void:
 	if not _anim_player:
+		return
+	if _weapon_controller and _weapon_controller.is_attacking:
 		return
 	var horizontal_velocity: Vector2 = Vector2(linear_velocity.x, linear_velocity.z)
 	var is_moving: bool = horizontal_velocity.length() > 0.2

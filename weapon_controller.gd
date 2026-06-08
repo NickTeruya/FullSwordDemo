@@ -16,12 +16,14 @@ extends Node
 ## NodePath to the active camera. Used to orient the swing arc to the
 ## camera's look direction (yaw + pitch) so swings aim where you look.
 @export var camera_path: NodePath
+@export var animation_player_path: NodePath
 @onready var _camera: Node3D = get_node(camera_path) as Node3D
+@onready var _anim_player: AnimationPlayer = get_node(animation_player_path) as AnimationPlayer
 
 var _weapon: RigidBody3D
 var _hit_area: HitArea3D
 var _is_swinging: bool = false
-var _swing_time_remaining: float = 0.0
+var is_attacking: bool = false
 var _cooldown_remaining: float = 0.0
 
 
@@ -37,6 +39,10 @@ func _ready() -> void:
 		return
 	if not _camera:
 		push_warning("[WeaponController] No camera found at camera_path — swing will fall back to character-relative orientation")
+	if not _anim_player:
+		push_warning("[WeaponController] No AnimationPlayer found — swing animation disabled")
+	else:
+		_anim_player.animation_finished.connect(_on_animation_finished)
 	_spawn_weapon()
 
 
@@ -77,11 +83,7 @@ func _physics_process(delta: float) -> void:
 		_cooldown_remaining -= delta
 
 	if _is_swinging:
-		_update_swing(delta)
-	else:
-		# Idle: rest position, weapon pointing forward
-		if _weapon:
-			_weapon.rotation = Vector3.ZERO
+		pass
 
 	# Input: left-click triggers swing
 	if Input.is_action_just_pressed("attack") and not _is_swinging and _cooldown_remaining <= 0.0:
@@ -89,52 +91,28 @@ func _physics_process(delta: float) -> void:
 
 
 func _start_swing() -> void:
-	if _camera != null:
-		# Align weapon forward with camera forward (yaw + pitch).
-		# We construct a basis from the camera's forward and a stabilized
-		# up vector, deliberately discarding camera roll (which there
-		# shouldn't be any of in this game, but defensive).
-		var cam_forward: Vector3 = -_camera.global_basis.z
-		var world_up: Vector3 = Vector3.UP
-
-		# Build the target basis. If cam_forward is nearly parallel to
-		# world_up (looking straight up/down), the cross product
-		# degenerates — fall back to the existing basis to avoid NaN.
-		if absf(cam_forward.dot(world_up)) > 0.999:
-			# Looking nearly straight up or down. Keep current basis.
-			pass
-		else:
-			var target_right: Vector3 = world_up.cross(cam_forward).normalized()
-			var target_up: Vector3 = cam_forward.cross(target_right).normalized()
-			# Basis columns are x, y, z (right, up, -forward)
-			# Godot convention: -Z is forward, so the z column is -cam_forward
-			_weapon.global_basis = Basis(target_right, target_up, -cam_forward)
-
 	_is_swinging = true
-	_swing_time_remaining = weapon_resource.swing_duration
+	is_attacking = true
+	_cooldown_remaining = weapon_resource.swing_cooldown
 	_set_hitbox_active(true)
+	if _anim_player:
+		var anim: Animation = _anim_player.get_animation(&"Sword_Attack")
+		if anim:
+			anim.loop_mode = Animation.LOOP_NONE
+		_anim_player.play("Sword_Attack")
 	print("[WeaponController] Swing started")
 
 
-func _update_swing(delta: float) -> void:
-	_swing_time_remaining -= delta
-	if _swing_time_remaining <= 0.0:
+func _on_animation_finished(anim_name: StringName) -> void:
+	print("[WeaponController] animation_finished: ", anim_name)
+	if anim_name == &"Sword_Attack":
 		_end_swing()
-		return
-
-	# Progress: 0.0 at start, 1.0 at end
-	var progress := 1.0 - (_swing_time_remaining / weapon_resource.swing_duration)
-	# Swing arc goes from -half_arc to +half_arc around the Y axis
-	var half_arc_rad: float = deg_to_rad(weapon_resource.swing_arc_degrees) * 0.5
-	var current_angle: float = lerpf(-half_arc_rad, half_arc_rad, progress)
-	if _weapon:
-		_weapon.rotation.y = current_angle
 
 
 func _end_swing() -> void:
 	_is_swinging = false
+	is_attacking = false
 	_set_hitbox_active(false)
-	_cooldown_remaining = weapon_resource.swing_cooldown
 	if _weapon:
 		_weapon.rotation = Vector3.ZERO
 	print("[WeaponController] Swing ended")
