@@ -42,7 +42,17 @@
       "Bash(grep -a -o -P '\"name\":\"[A-Za-z0-9_:. -]{1,40}\"' UAL1.glb)",
       "Bash(grep -a -o -P '\"name\":\"[a-z][a-z0-9_]{1,30}\"' UAL1.glb)",
       "Bash(grep -a -o -P '\"name\":\"[a-z][a-z0-9_]{1,30}\"' UAL1_Standard.glb)",
-      "Bash(grep -a -o -P '\"name\":\"\\(root|pelvis|spine_01\\)\"[^}]{0,200}' UAL1.glb)"
+      "Bash(grep -a -o -P '\"name\":\"\\(root|pelvis|spine_01\\)\"[^}]{0,200}' UAL1.glb)",
+      "PowerShell($content = Get-Content -Raw 'C:\\\\Users\\\\nickw\\\\Documents\\\\FullSwordDemo\\\\SESSION_NOTES.md'; $content.Substring\\($content.Length-300\\))",
+      "PowerShell(\\(Get-Content 'C:\\\\Users\\\\nickw\\\\Documents\\\\FullSwordDemo\\\\SESSION_NOTES.md'\\).Count)",
+      "PowerShell($bytes = [System.IO.File]::ReadAllBytes\\('C:\\\\Users\\\\nickw\\\\Documents\\\\FullSwordDemo\\\\SESSION_NOTES.md'\\); Write-Output \"Total bytes: $\\($bytes.Length\\)\"; Write-Output \"First 3 bytes \\(BOM check\\): $\\($bytes[0]\\),$\\($bytes[1]\\),$\\($bytes[2]\\)\"; Write-Output \"Last 5 bytes: $\\($bytes[-5]\\),$\\($bytes[-4]\\),$\\($bytes[-3]\\),$\\($bytes[-2]\\),$\\($bytes[-1]\\)\")",
+      "Bash(sed -n '115181,115182p' \"characters/UAL1.glb.import\")",
+      "Bash(sed -n '39109,39110p' \"characters_quaternius/UAL1_Standard.glb.import\")",
+      "mcp__godot__run_project",
+      "mcp__godot__get_debug_output",
+      "Bash(timeout 3 cmd /c \"exit 0\")",
+      "Bash(exit 0)",
+      "Bash(timeout 4 cmd /c \"exit 0\")"
     ]
   }
 }

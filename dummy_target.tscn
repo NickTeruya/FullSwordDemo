@@ -1,11 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cbrhu4piiqatb"]
 
 [ext_resource type="Script" uid="uid://da1qq61qhehvn" path="res://dummy_target.gd" id="1_dmytg"]
 [ext_resource type="PackedScene" uid="uid://cwqftbaptppxe" path="res://characters_quaternius/quaternius_ragdoll.tscn" id="2_rgdll"]
 [ext_resource type="Script" uid="uid://brch5xmpgss8x" path="res://hurt_area_3d.gd" id="3_hurta"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dmy01"]
-radius = 0.5
 height = 1.8
 
 [node name="DummyTarget" type="Node3D" unique_id=348634722]
