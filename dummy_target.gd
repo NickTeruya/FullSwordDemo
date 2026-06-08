@@ -20,12 +20,24 @@ func _ready() -> void:
 
 
 func take_damage(damage: float, impulse: Vector3, hit_position: Vector3) -> void:
+	if _health <= 0.0:
+		if _ragdoll and _ragdoll.has_method("activate_ragdoll"):
+			_ragdoll.activate_ragdoll(impulse, hit_position)
+		return
+
 	_health -= damage
 	print("[DummyTarget] HIT — damage: ", damage,
 		" impulse: ", impulse,
 		" pos: ", hit_position,
 		" health remaining: ", _health)
 
-	# Trigger ragdoll on first significant hit
+	if _health <= 0.0 and _ragdoll and _ragdoll.has_method("activate_ragdoll"):
+		_health = 0.0
+		var death_impulse: Vector3 = impulse.normalized() * 20.0
+		_ragdoll.activate_ragdoll(death_impulse, hit_position)
+		print("[DummyTarget] DEAD — death ragdoll triggered")
+		return
+
+	# Forward hit to ragdoll threshold router (may stagger or ragdoll)
 	if _ragdoll and _ragdoll.has_method("activate_ragdoll"):
 		_ragdoll.activate_ragdoll(impulse, hit_position)

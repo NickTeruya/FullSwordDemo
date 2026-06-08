@@ -413,12 +413,12 @@ milestone was silently no-opping), and the swing arc now aims with the camera.
   character-relative
 - Two bugs hit and fixed:
   - `camera_path` (a `NodePath`-typed `@export`) was incorrectly listed
-    in the `node_paths` `PackedStringArray` in `ragdoll_physics.tscn` —
-    only `Node3D`-typed exports need that entry. Caused `_camera` to
-    silently resolve to `null` at runtime. Fix: removed `camera_path`
-    from the array.
+	in the `node_paths` `PackedStringArray` in `ragdoll_physics.tscn` —
+	only `Node3D`-typed exports need that entry. Caused `_camera` to
+	silently resolve to `null` at runtime. Fix: removed `camera_path`
+	from the array.
   - Camera pitch clamp in `camera_follow.gd` had `PITCH_MAX = PI / 9.0`
-    (~20°), so the camera couldn't look above near-horizontal. Raised
+	(~20°), so the camera couldn't look above near-horizontal. Raised
     to `PI / 2.0 - 0.1` (~85°, margin to avoid the pole).
 
 ### Key Technical Finding
