@@ -648,3 +648,80 @@ Answer these three questions first, then decide the integration path.
 4. Add AnimationPlayer Method Call Tracks for hitbox enable/disable sync
 
 **Committed:** feat: BoneAttachment3D on RightHand, weapon follows hand bone
+
+## Session 11 — Locomotion Animations + BoneAttachment3D Tuning
+
+**Outcome:** ✅ Two milestones committed. Character out of T-pose,
+full locomotion animation state machine running.
+
+**Tagged:** e43794f
+
+### What Was Built
+
+**WeaponAttachment position fix**
+- Identified that the baked-in world-space origin (-0.739, 1.441, -0.065)
+  was placing the sword far from the hand
+- Reset to zero origin (Transform3D identity) — bone now drives
+  placement entirely
+- Rotation tuning deferred — character was in T-pose during tuning,
+  making visual feedback unreliable. Revisit in Session 12 against
+  the animated rig.
+
+**Scene tab collision protocol (new convention)**
+- Discovered that Godot GUI Ctrl+S overwrites any Claude Code
+  text-edit made while the scene tab is open (Godot saves in-memory
+  state, not disk state)
+- Fix: close scene tab in Godot before any Claude Code .tscn edit,
+  OR right-click tab → Reload Saved Scene after the edit
+- Documented in AGENTIC_FLOW.md under Additional Conventions
+
+**UAL1/UAL2 retarget audit**
+- UAL1.glb (56 clips) and UAL1_Standard.glb (19 clips) confirmed
+  same raw skeleton — identical 64-bone list
+- UAL1_Standard.glb has SkeletonProfileHumanoid BoneMap retargeting
+  configured → produces Hips/Spine/RightHand/etc. names our project
+  references
+- UAL1.glb has NO retarget configured — raw snake_case names
+  (pelvis/spine_01/hand_r) — direct swap would break all
+  PhysicalBone3D and WeaponAttachment bone references
+- Decision: use UAL1_Standard.glb's 19 clips for Session 11.
+  Defer UAL1.glb retarget config to when those extra clips are needed.
+- UAL2.glb retarget status unknown — same audit needed before wiring
+  any combat clips
+
+**Locomotion animation state machine (character_movement.gd)**
+- Added _anim_player: AnimationPlayer cached in _ready() via
+  find_child("AnimationPlayer", true, false)
+- Fixed _crouching — was declared but never set; now updated every
+  physics frame via Input.is_physical_key_pressed(KEY_C)
+- Added _update_animation() method — derives state from velocity,
+  grounded bool, crouch and sprint inputs; calls _anim_player.play()
+  only on state change
+- Sprint check uses Input.is_physical_key_pressed(KEY_SHIFT) to match
+  existing convention (no "sprint" InputMap action exists)
+- Clips wired: Idle, Walk, Sprint, Jump, Crouch_Idle, Crouch_Fwd
+- All six confirmed working on first F5 test ✅
+
+### Key Technical Findings
+- **AnimationPlayer lives inside instanced UAL1_Standard.glb** — not
+  visible in quaternius_ragdoll.tscn as text. find_child(recursive=true,
+  owned=false) resolves it correctly from the RigidBody3D parent.
+- **UAL1.glb retarget gap** — purchasing the Source tier does not
+  automatically configure retargeting. Must be done manually in
+  Advanced Import Settings, same as Standard tier was.
+- **_crouching was dead code** — declared in character_movement.gd
+  since Session 1, never set. Fixed this session as part of animation
+  wiring.
+
+### Deferred to Session 12
+1. **Sword grip tuning** — WeaponAttachment rotation needs adjustment
+   against the animated rig. Zero-origin position is correct; rotation
+   is approximately right but not tuned.
+2. **UAL2.glb retarget audit** — same bone-name check needed before
+   any combat clip wiring. Likely has the same retarget gap as UAL1.glb.
+3. **Sword_Regular_A swing animation** — replaces scripted arc.
+   Blocked on UAL2 retarget audit first.
+4. **Method Call Tracks** — hitbox enable/disable synced to animation.
+   Depends on Step 3.
+5. **Two-hit death anomaly** — carried from Session 9, not investigated.
+6. **Foot joint spinning** — carried from Session 9, not investigated.

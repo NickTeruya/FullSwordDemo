@@ -82,8 +82,8 @@ func _physics_process(delta: float) -> void:
 	if _cooldown_remaining > 0.0:
 		_cooldown_remaining -= delta
 
-	if _is_swinging:
-		pass
+	if _weapon and weapon_holder:
+		_weapon.global_transform = weapon_holder.global_transform
 
 	# Input: left-click triggers swing
 	if Input.is_action_just_pressed("attack") and not _is_swinging and _cooldown_remaining <= 0.0:
