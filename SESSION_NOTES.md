@@ -868,3 +868,79 @@ glb ownership problem identified and solved with code-based alternative.
 
 ### Tags
 ready-for-outfit-swap, ready-for-environment-pass
+
+## Session 15 — Quaternius Ranger Outfit via Runtime Skin Bind Remap
+
+**Outcome:** ✅ Outfit working. Resolved Mixamo→Humanoid bone-name mismatch between Quaternius outfit gltfs and GeneralSkeleton without Blender, using an EditorScript that renames Skin bind names and Skeleton NodePath overrides on live scene tree.
+
+**Tagged:** TBD
+
+### The Problem
+Quaternius Modular Character Outfits Fantasy (Male_Ranger) gltfs ship with Mixamo bone names (pelvis, spine_01, upperarm_l, etc., 65 binds including 28 finger bones). Our GeneralSkeleton (from UAL1_Standard.glb) uses Humanoid retargeted names (Hips, Spine, LeftUpperArm, etc.). Mesh Skin binds reference bones by name; mismatch silently snaps unresolved binds to skeleton bone 0 ("Root") — visually appears as T-pose despite mesh being instanced correctly. User has no Blender available, ruling out the obvious fix.
+
+### Engine Source Findings (skeleton_3d.cpp, skin.cpp)
+- `ARRAY_BONES` in mesh vertex data are positional indices into the Skin bind array, not into the skeleton bone array. Reordering or dropping binds desyncs every vertex's skinning weights.
+- The correct intervention is `Skin.set_bind_name()` per bind, preserving count and order.
+- `Skin.set_bind_name()` fires `Skin.changed` → `SkinReference._skin_changed()` → auto-resolves on next update. No manual reassignment needed.
+- BoneMap + SkeletonProfileHumanoid + Rename Bones=On in Advanced Import Settings renames Skeleton3D bones but does NOT rewrite Skin resource bone references — the binds stay as the original Mixamo names. This is the source of the entire problem.
+
+### Architecture
+- **Design doc:** `tmp/skin_remap_design.md` — engine-source-cited, before any code.
+- **Diagnostic pass:** `tmp/skin_diagnostic.gd` — read-only EditorScript writing to `tmp/skin_diagnostic.txt`. Verified all 8 Male_Ranger_* MeshInstance3D nodes have identical 65-bind tables with Mixamo names. All 20 Humanoid target bones found on GeneralSkeleton. Zero unknown names. This gated the remap.
+- **Remap pass:** `tmp/apply_skin_remap.gd` — DRY_RUN-gated EditorScript with hand-maintained 65-entry BIND_REMAP dictionary, `EditorInterface.get_edited_scene_root()` live-tree edit pattern, refuses to run on wrong scene.
+- **Live-tree edit pattern:** `load().instantiate()` + `ResourceSaver.save()` would flatten heavily-instanced scenes (UAL1_Standard.glb + 6 outfit gltfs). Editing the live scene root in-place lets the editor's normal Ctrl+S write minimal overrides instead.
+
+### BIND_REMAP Dictionary (65 entries)
+Highlights: `root→Root`, `pelvis→Hips`, `spine_01→Spine`, `spine_02→Chest`, `spine_03→UpperChest`, `clavicle_l→LeftShoulder`, `upperarm_l→LeftUpperArm`, `lowerarm_l→LeftLowerArm`, `hand_l→LeftHand`, finger bones map by joint (`index_01_l→LeftIndexProximal`, etc.), `thigh_l→LeftUpperLeg`, `calf_l→LeftLowerLeg`, `foot_l→LeftFoot`, `ball_l→LeftToes`. Note Godot uses "Little" not "Pinky" for the pinky finger chain. Leaf/ball bones map identity (Godot keeps `index_04_leaf_l`, `ball_leaf_l` unchanged). Net: 52 actual renames per mesh, 13 mapped-but-unchanged.
+
+### Two Independent Fixes Required Per Mesh
+Took most of the session to realize these are separate concerns. Both must succeed for skinning to work end-to-end:
+1. **Skin bind names** must be Humanoid (`Hips`, `Spine`, etc.) — fixed by BIND_REMAP via `set_bind_name()`.
+2. **MeshInstance3D.skeleton NodePath** must resolve to GeneralSkeleton, not the gltf's internal Skeleton3D — fixed by `_fix_skeleton_path()` using `node.get_path_to(general_skeleton)` (avoids manual `../` counting; depth varies per mesh because some wrappers have an Armature intermediate node and some don't).
+
+### Scene Layout (characters_quaternius/quaternius_ragdoll.tscn)
+8 Male_Ranger_* MeshInstance3D nodes dragged in as children of GeneralSkeleton via wrappers (Acc_Pauldron2, Arms2, Body2, Feet_Boots2, Head_Hood2, Legs2). Body2 wrapper contains 3 meshes (Body, Body_Belt_1, Body_Belt_2) for the 8 total. Male_Ranger_Arms_Bracer mesh is MISSING from the outfit assembly — known artifact causes yellow mannequin show-through where bracer would cover the upper arm/shoulder. Deferred.
+
+### Diagnostic Loop
+- Initial test after live remap: only Arms animated, others T-posed. False conclusion that bind remap was incomplete.
+- Inspector check on Male_Ranger_Arms revealed bind 0 was correctly named "Root" — bind remap worked.
+- Scrolled up in Inspector to find Skeleton property — pointing at internal `Skeleton3D` (gltf-owned, has Mixamo bone names), not GeneralSkeleton. This was the second fix.
+- Manual Skeleton override on Arms → arms animated.
+- Extended `apply_skin_remap.gd` to also fix skeleton NodePath. Ran dry-run — script reported "1 skeleton path fixed."
+- F5 test still showed 832 bone-lookup warnings. Spent significant cycles trying to understand why script claimed paths were correct.
+- Resolution: warnings were stale runtime state from a prior F5 session. Restarting the editor cleared them. F5 in fresh editor: zero warnings, full outfit animating.
+
+### Key Technical Findings
+- **ARRAY_BONES are positional indices into Skin binds, not skeleton bones.** Reordering or dropping binds would silently corrupt every vertex's skinning. Always rename in place via `Skin.set_bind_name()`.
+- **Unresolved Skin bind names snap to skeleton bone 0.** Looks like T-pose because everything binds to root. No error, no warning at load time — only runtime `_notification` warnings, which Godot routes to the editor Output panel.
+- **MCP save_scene flattens .glb-instancing scenes.** Confirmed prior knowledge. EditorInterface live-tree edit is the correct path; Ctrl+S writes minimal scene overrides.
+- **Two-fix coupling.** Renaming binds without fixing the skeleton NodePath is insufficient. The Skin will have correct names but be looking them up in the wrong skeleton.
+- **DRY_RUN gates prevented at least three near-misses.** First diagnostic pass showed all binds were Mixamo. Confirmed live remap worked. Confirmed skeleton paths needed fixing. Each pass produced data that informed the next.
+- **Stale runtime warnings persist between editor sessions if F5 was last run before a fix.** Always restart editor before declaring a feature broken.
+- **Inspector skeleton property is not visible at the top of the property panel — it lives in the "Skeleton" section above "Skin" and is easy to miss when scrolling.**
+
+### Portfolio Value
+This session produced:
+- A design doc with engine source citations.
+- Two DRY_RUN-gated EditorScripts encoding a non-obvious approach.
+- A 65-entry mapping table documenting Mixamo↔Humanoid bone correspondence (including Godot's "Little" naming and the leaf bone identity carve-outs).
+- A documented two-fix coupling specific to instanced gltfs with retargeted skeletons.
+- A clean diff: scene changes are minimal overrides, no flattening, no destruction of upstream gltf assets.
+
+Most valuable session-as-portfolio-artifact yet. The commit history (single feat commit with a multi-paragraph message) demonstrates the engineering process from a non-coder using agentic orchestration.
+
+### What's Deferred to Session 16
+1. Add `Male_Ranger_Arms_Bracer` mesh to scene to cover the chest/shoulder gap.
+2. Same remap procedure for the DummyTarget instance (currently T-posed — separate QuaterniusRagdoll instance, not Player).
+3. Environment castle courtyard CSG pass (carried from Session 14 plan).
+4. README draft.
+5. Repo cleanup (delete `tmp/` artifacts or move to a dedicated `docs/` location — `apply_skin_remap.gd` plus design doc may be worth keeping as portfolio artifacts).
+6. GitHub publish.
+
+### Files Touched
+- `characters_quaternius/quaternius_ragdoll.tscn` — Skin bind names + skeleton NodePath overrides on all 8 Male_Ranger_* MeshInstance3D nodes (live-tree edit, persisted via Ctrl+S).
+- `tmp/skin_remap_design.md` — new.
+- `tmp/skin_diagnostic.gd` — new.
+- `tmp/skin_diagnostic.txt` — new (script output).
+- `tmp/apply_skin_remap.gd` — new.
+- `res://assets/fantasy_outfits/` — outfit gltfs imported with textures (from Session 14 carryover).

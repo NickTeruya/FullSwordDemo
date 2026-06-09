@@ -52,3 +52,10 @@ by the engine regression above. Next session validates whether ANY ragdoll
 works in this Godot/rig combination using the simplest possible setup before 
 re-attempting the full architecture. If even minimal ragdoll fails, engine 
 alternatives (Unreal, Unity) will be evaluated.
+
+## Output Efficiency
+- Prefer str_replace surgical edits over full file rewrites. Only rewrite a full file if more than 50% of it is changing.
+- Never print full file contents to terminal. Write diagnostic output to tmp/ files instead.
+
+## Formatting
+- Never use em dashes in any output. Use a comma, period, or rewrite the sentence instead.
