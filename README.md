@@ -1,31 +1,114 @@
-﻿# Full Sword Demo
+# Full Sword Demo
 
-Physics-based melee combat prototype inspired by Half Sword.
-Built in Godot 4 with Jolt physics.
+A physics-based melee combat prototype built in Godot 4, inspired by Half Sword.
+Features hybrid ragdoll characters, animation-driven sword combat with hitbox timing,
+PBR environments, and emergent physics interactions.
+
+![Full Sword Demo — castle courtyard](docs/screenshot_courtyard.png)
+
+---
+
+## Screenshots
+
+![Courtyard — establishing shot](docs/screenshot_courtyard.png)
+
+![Combat — ragdoll on impact](docs/screenshot_combat.png)
+
+---
 
 ## What This Is
-A prototype exploring hybrid ragdoll combat — animation-driven movement
-with physics-driven hit response. Not a finished game.
 
-## Running the Project
-Open in Godot 4.4+. Run combat_test.tscn (F5).
+A playable combat prototype built around a gameplay-first philosophy, and an
+examination of open-source game engines, assets, and physics systems. No narrative,
+no progression, no UI. Just a sword, two targets, and emergent ragdoll moments that
+are either hilarious, brutal, or both.
+
+The design pillars are systems-first: short time to kill, high stakes per exchange,
+ragdoll on significant impact, weapon momentum that matters. The goal was one
+"oh my god" moment — swing a sword, connect, watch the physics react. That moment
+exists.
+
+This is deliberately not an RPG. It's a combat systems prototype.
+
+---
+
+## What This Is Also
+
+An experiment in agentic AI-assisted development.
+
+I'm a staff engineer in healthcare IT with 15 years of experience in system design,
+technical leadership, and complex integrations. I don't write code day-to-day. This
+project documents what happens when you apply staff engineering principles —
+architectural thinking, workflow discipline, systematic debugging, honest scope
+management — to game development using AI as the implementation layer.
+
+The workflow:
+- **Claude.ai** — architect and thinking partner. Design decisions, diagnosis,
+  prompt authoring.
+- **Claude Code** — implementation workhorse. File edits, scene authoring,
+  diagnostics.
+- **Godot MCP server** — programmatic scene access from Claude Code.
+- **Me** — designer, orchestrator, tester. F5 and report back.
+
+The commit history and `SESSION_NOTES.md` are intentional artifacts. The workflow
+is as much the point as the game.
+
+---
+
+## Technical Highlights
+
+- **Hybrid ragdoll system** using `PhysicalBoneSimulator3D` with continuous
+  simulation and influence blending — avoids T-pose snap on stagger recovery
+- **Animation-driven sword swing** with hitbox timing via playback percentage
+  polling (Method Call Tracks deleted on GLB reimport — documented workaround)
+- **RigidBody3D weapon** tracking RightHand bone via `BoneAttachment3D`
+- **Stagger system** blending between animation and ragdoll via influence parameter
+- **Death collapse** via ease-out sine tween rather than instant ragdoll snap
+- **Quaternius Ranger outfit** skinned to GeneralSkeleton via EditorScript —
+  Mixamo→Humanoid bone name remap across 65 bind entries per mesh
+- **PBR materials** throughout (Poly Haven CC0 assets — cobblestone floor,
+  castle wall slates)
+- **Castle courtyard environment** built entirely with CSGBox3D primitives,
+  segmented walls for correct texture tiling, OmniLight3D torch lighting,
+  golden hour procedural sky
+
+---
 
 ## Controls
-- WASD — move
-- Shift — sprint
-- Space — jump
-- C — crouch
-- Left Mouse — swing weapon
-- T — ragdoll debug toggle (also triggers nearby dummy — known issue)
-- Mouse — camera orbit
-- Scroll Wheel — camera zoom
+
+| Input | Action |
+|---|---|
+| WASD | Move |
+| Mouse | Camera |
+| Left Click | Swing |
+| Space | Jump |
+| C | Crouch |
+| Shift | Sprint |
+| T | Ragdoll debug toggle |
+
+---
+
+## Stack
+
+- **Engine:** Godot 4.6.3, GDScript, Jolt physics
+- **Characters:** Quaternius Modular Fantasy (CC0)
+- **Animations:** UAL animation library
+- **Textures:** Poly Haven PBR sets (CC0)
+
+---
 
 ## Project Structure
-- character_movement.gd — RigidBody3D locomotion + animation state
-- quaternius_ragdoll.gd — ragdoll controller (stagger/death/influence)
-- weapon_controller.gd — swing arc, hitbox enable/disable
-- characters_quaternius/ — Quaternius Superhero Male rig + ragdoll scene
-- characters/ — UAL1.glb, UAL2.glb animation source assets
 
-## Session Notes
-See SESSION_NOTES.md for full development history.
+```
+SESSION_NOTES.md     — per-session log of decisions, findings, and deferred work
+AGENTIC_FLOW.md      — workflow rules governing the human/AI collaboration
+CLAUDE.md            — engine conventions and project constraints for Claude Code
+FULLSWORD_DEMO_SPEC.md — design spec and success criteria
+docs/                — design documents and EditorScripts from the build process
+```
+
+---
+
+## Status
+
+Prototype. The physics moments are there. Everything else is deliberately deferred.

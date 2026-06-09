@@ -263,3 +263,63 @@ tab in Godot first, OR after the edit right-click the tab → Reload
 Saved Scene before any Inspector interaction or GUI save. Applies to
 all scenes. Godot saves its in-memory state on Ctrl+S — any open tab
 silently overwrites a disk edit.
+
+## Developer Notes â€” Workflow Contextualization
+
+### Where This Sits on the Multi-Agent Spectrum
+
+This project runs a human-in-the-loop multi-agent system with two
+specialized agents and a human orchestrator. What makes it multi-agent
+isn't just "more than one AI" â€” it's that each agent has a defined
+role, bounded context, and handoff protocol. Claude.ai doesn't touch
+files. Claude Code doesn't make design decisions. The boundary is
+deliberate and enforced by this document.
+
+For context, a honest spectrum of AI-assisted development:
+
+**Level 1 â€” Prompt and accept.**
+"Write me a script that does X." Copy, paste, done. No verification,
+no iteration, no workflow. The AI is a faster Google.
+
+**Level 2 â€” Iterative prompting.**
+Back and forth in one chat to refine output. Single-agent, single
+context. The AI is a pair programmer.
+
+**Level 3 â€” Structured prompting.**
+Deliberate prompt design, success criteria, read-before-write
+discipline. One agent used with engineering rigor.
+
+**Level 4 â€” Role-separated multi-agent. (This project.)**
+Architect layer separate from implementation layer. Defined handoff
+protocol. Human as orchestrator, not typist. Workflow rules documented
+and enforced across sessions.
+
+**Level 5 â€” Autonomous multi-agent pipelines.**
+Agents spawning agents, parallel execution, minimal human in the loop.
+Research territory â€” not production-stable yet.
+
+### What Actually Differentiates This Approach
+
+The tooling is accessible to anyone. The differentiator is workflow
+discipline:
+
+- Defined roles that don't bleed into each other
+- Read-before-write on non-trivial changes
+- Diagnostics before tuning â€” instrument and measure, don't iterate
+  by feel
+- Verification steps treated as load-bearing, not optional
+- Commits at milestones, not at end of session
+- Session notes as institutional memory across context resets
+- Parallel lane identification during planning, not mid-execution
+
+The AI is the same one everyone has access to. The workflow is the
+differentiator.
+
+### On Honest Scope Modeling
+
+The human orchestrator on this project is a staff engineer who doesn't
+write code day-to-day. This is not a limitation â€” it's a accurate
+self-model. Knowing precisely what you do and don't know is what allows
+correct delegation. The failure mode at every level of AI-assisted work
+is the same: overconfidence in output that hasn't been verified.
+Workflow discipline is the mitigation regardless of technical background.
