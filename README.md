@@ -16,6 +16,18 @@ PBR environments, and emergent physics interactions.
 
 ---
 
+## Gameplay
+
+**Hit reaction (stagger system):**
+
+![Hit Reaction](docs/hit_reaction.gif)
+
+**Death collapse:**
+
+![Death Collapse](docs/death_collapse.gif)
+
+---
+
 ## What This Is
 
 A playable combat prototype built around a gameplay-first philosophy, and an
