@@ -995,3 +995,26 @@ with Poly Haven CC0 cobblestone (cobblestone_floor_001, 2K PNG set).
 3. Repo cleanup -- tmp/ artifacts decision (skin_remap_design.md and
    apply_skin_remap.gd are portfolio-quality, consider moving to docs/).
 4. GitHub publish.
+
+## Session 16 Addendum -- Pauldron Fix + Scene Rename
+
+### Pauldron Skeleton Fix
+- Male_Ranger_Acc_Pauldron MeshInstance3D was missing skeleton NodePath override
+- No skeleton property set meant Godot defaulted to NodePath("..") -- the
+  Pauldron's own internal gltf Skeleton3D, which never moves during ragdoll
+- Symptom: Pauldron stayed frozen in world space when ragdoll activated,
+  visually detaching from the body and sitting on the floor
+- Fix: added skeleton = NodePath("../../../..") to Male_Ranger_Acc_Pauldron
+  in quaternius_ragdoll.tscn -- same depth as Male_Ranger_Arms (both have
+  an intermediate Armature node in their gltf hierarchy)
+- Debugger warnings dropped from 105 to 3 (1 UID warning + 2 pre-existing
+  animation-not-found from T-key debug toggle)
+
+### Scene Rename
+- ragdoll_physics.tscn renamed to combat_test.tscn
+- project.godot stores main scene as UID -- no update needed there
+- README.md line 11 updated to reference combat_test.tscn
+- SESSION_NOTES.md historical references left as-is (historical record)
+
+### Committed
+- fix: pauldron skeleton NodePath, rename ragdoll_physics to combat_test

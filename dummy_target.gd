@@ -17,6 +17,9 @@ func _ready() -> void:
 	# Find the QuaterniusRagdoll child so we can trigger its ragdoll on hit
 	_ragdoll = get_node_or_null("QuaterniusRagdoll")
 	print("[DummyTarget] ready, health: ", _health)
+	var anim_player := find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if anim_player:
+		anim_player.play("Idle")
 
 
 func take_damage(damage: float, impulse: Vector3, hit_position: Vector3) -> void:

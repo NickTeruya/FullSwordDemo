@@ -10,8 +10,18 @@
 [ext_resource type="Texture2D" uid="uid://chin83bh5yvr7" path="res://assets/textures/cobblestone/cobblestone_floor_001_diff_2k.jpg" id="9_diff"]
 [ext_resource type="Texture2D" uid="uid://cx2e7xjsw2v2a" path="res://assets/textures/cobblestone/cobblestone_floor_001_nor_gl_2k.png" id="10_nor"]
 [ext_resource type="Texture2D" uid="uid://fghjbv24tpoj" path="res://assets/textures/cobblestone/cobblestone_floor_001_rough_2k.jpg" id="11_rough"]
+[ext_resource type="Texture2D" uid="uid://cdfpdwerlvkdq" path="res://assets/textures/castle_wall_slates/castle_wall_slates_diff_2k.png" id="12_wall_diff"]
+[ext_resource type="Texture2D" uid="uid://coq4h43v3v72b" path="res://assets/textures/castle_wall_slates/castle_wall_slates_nor_gl_2k.png" id="13_wall_nor"]
+[ext_resource type="Texture2D" uid="uid://bb8qt5b3w2fa6" path="res://assets/textures/castle_wall_slates/castle_wall_slates_rough_2k.png" id="14_wall_rough"]
+[ext_resource type="Texture2D" uid="uid://xt2gcxwktmve" path="res://assets/textures/castle_wall_slates/castle_wall_slates_ao_2k.png" id="15_wall_ao"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_kpc8n"]
+sky_top_color = Color(0.05, 0.1, 0.4, 1)
+sky_horizon_color = Color(0.95, 0.55, 0.15, 1)
+ground_bottom_color = Color(0.15, 0.08, 0.04, 1)
+ground_horizon_color = Color(0.7, 0.35, 0.1, 1)
+sun_angle_max = 15.0
+sun_curve = 0.08
 
 [sub_resource type="Sky" id="Sky_a202f"]
 sky_material = SubResource("ProceduralSkyMaterial_kpc8n")
@@ -19,6 +29,9 @@ sky_material = SubResource("ProceduralSkyMaterial_kpc8n")
 [sub_resource type="Environment" id="Environment_noarx"]
 background_mode = 2
 sky = SubResource("Sky_a202f")
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.4, 0.25, 1)
+ambient_light_energy = 0.6
 tonemap_mode = 4
 tonemap_exposure = 1.3
 adjustment_enabled = true
@@ -31,6 +44,15 @@ normal_enabled = true
 normal_texture = ExtResource("10_nor")
 uv1_scale = Vector3(4, 4, 1)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_walls"]
+albedo_texture = ExtResource("12_wall_diff")
+roughness_texture = ExtResource("14_wall_rough")
+normal_enabled = true
+normal_texture = ExtResource("13_wall_nor")
+ao_enabled = true
+ao_texture = ExtResource("15_wall_ao")
+uv1_scale = Vector3(1.5, 1.5, 1)
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_sx4et"]
 radius = 0.35
 height = 1.8
@@ -41,7 +63,9 @@ height = 1.8
 environment = SubResource("Environment_noarx")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=123777971]
-transform = Transform3D(-0.33819243, 0.7799102, -0.52665555, -0.45996177, 0.3512444, 0.8155136, 0.82101226, 0.51804197, 0.2399407, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0.2588, 0.9659, 0, -0.9659, 0.2588, -8, 4, -6)
+light_color = Color(1, 0.75, 0.4, 1)
+light_energy = 2.2
 shadow_enabled = true
 shadow_bias = 0.03
 shadow_blur = 1.5
@@ -63,11 +87,206 @@ fov = 49.0
 
 [node name="Ground" type="CSGBox3D" parent="." unique_id=628972604]
 use_collision = true
-size = Vector3(16, 1, 16)
+size = Vector3(32, 1, 32)
 material = SubResource("StandardMaterial3D_5g564")
+
+[node name="WallNorth_1" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2.5,-16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallNorth_2" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.5,-16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallNorth_3" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.5,-16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallNorth_4" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.5,-16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallNorth_5" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.5,-16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallNorth_6" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.5,-16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallNorth_7" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.5,-16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallNorth_8" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.5,-16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallSouth_1" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2.5,16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallSouth_2" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.5,16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallSouth_3" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.5,16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallSouth_4" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.5,16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallSouth_5" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.5,16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallSouth_6" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.5,16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallSouth_7" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.5,16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallSouth_8" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.5,16)
+size = Vector3(4, 4.0, 1)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallEast_1" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.5,-14)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallEast_2" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.5,-10)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallEast_3" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.5,-6)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallEast_4" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.5,-2)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallEast_5" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.5,2)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallEast_6" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.5,6)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallEast_7" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.5,10)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallEast_8" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.5,14)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallWest_1" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.5,-14)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallWest_2" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.5,-10)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallWest_3" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.5,-6)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallWest_4" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.5,-2)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallWest_5" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.5,2)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallWest_6" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.5,6)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallWest_7" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.5,10)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
+
+[node name="WallWest_8" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.5,14)
+size = Vector3(1, 4.0, 4)
+use_collision = true
+material = SubResource("StandardMaterial3D_walls")
 
 [node name="DummyTarget" parent="." unique_id=136677676 instance=ExtResource("8_dmytg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, 0)
+
+[node name="DummyTarget2" parent="." instance=ExtResource("8_dmytg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, 3)
 
 [node name="Character" type="RigidBody3D" parent="." unique_id=1257035799 node_paths=PackedStringArray("camera_pivot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -97,3 +316,59 @@ weapon_scene = ExtResource("7_rchwf")
 weapon_holder = NodePath("../QuaterniusRagdoll/UAL1_Standard/Armature/GeneralSkeleton/WeaponAttachment")
 camera_path = NodePath("../../CameraPivot/SpringArm3D/Camera3D")
 animation_player_path = NodePath("../QuaterniusRagdoll/UAL1_Standard/AnimationPlayer")
+
+[node name="TorchNorth1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.5, -15.5)
+light_color = Color(1, 0.6, 0.2, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 8.0
+
+[node name="TorchNorth2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.5, -15.5)
+light_color = Color(1, 0.6, 0.2, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 8.0
+
+[node name="TorchSouth1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.5, 15.5)
+light_color = Color(1, 0.6, 0.2, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 8.0
+
+[node name="TorchSouth2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.5, 15.5)
+light_color = Color(1, 0.6, 0.2, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 8.0
+
+[node name="TorchEast1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 3.5, -8)
+light_color = Color(1, 0.6, 0.2, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 8.0
+
+[node name="TorchEast2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 3.5, 8)
+light_color = Color(1, 0.6, 0.2, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 8.0
+
+[node name="TorchWest1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 3.5, -8)
+light_color = Color(1, 0.6, 0.2, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 8.0
+
+[node name="TorchWest2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 3.5, 8)
+light_color = Color(1, 0.6, 0.2, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 8.0
