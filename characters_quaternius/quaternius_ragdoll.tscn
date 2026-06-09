@@ -2041,6 +2041,7 @@ bone_idx = 34
 
 [node name="Male_Ranger_Acc_Pauldron" parent="UAL1_Standard/Armature/GeneralSkeleton/Male_Ranger_Acc_Pauldron2/Armature/Skeleton3D" parent_id_path=PackedInt32Array(145325106, 299507695) index="0" unique_id=1679719469]
 skin = SubResource("Skin_wnlys")
+skeleton = NodePath("../../../..")
 
 [node name="Male_Ranger_Arms2" parent="UAL1_Standard/Armature/GeneralSkeleton" parent_id_path=PackedInt32Array(827773154, 1218531756) index="4" unique_id=951361269 instance=ExtResource("4_w4208")]
 

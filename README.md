@@ -8,7 +8,7 @@ A prototype exploring hybrid ragdoll combat — animation-driven movement
 with physics-driven hit response. Not a finished game.
 
 ## Running the Project
-Open in Godot 4.4+. Run ragdoll_physics.tscn (F5).
+Open in Godot 4.4+. Run combat_test.tscn (F5).
 
 ## Controls
 - WASD — move

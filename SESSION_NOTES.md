@@ -944,3 +944,54 @@ Most valuable session-as-portfolio-artifact yet. The commit history (single feat
 - `tmp/skin_diagnostic.txt` — new (script output).
 - `tmp/apply_skin_remap.gd` — new.
 - `res://assets/fantasy_outfits/` — outfit gltfs imported with textures (from Session 14 carryover).
+
+## Session 16 -- Cobblestone PBR Floor Texture
+
+**Outcome:** Cobblestone PBR floor texture working. Grey checker plane replaced
+with Poly Haven CC0 cobblestone (cobblestone_floor_001, 2K PNG set).
+
+**Tagged:** feat: cobblestone PBR floor texture (Poly Haven CC0)
+
+### What Was Built
+
+**Cobblestone PBR material on Ground CSGBox3D**
+- Source: polyhaven.com/a/cobblestone_floor_001 -- CC0, no attribution required
+- Maps used: diffuse (jpg), normal (png), roughness (jpg)
+- Displacement map skipped -- CSGBox3D has no tessellation geometry
+- uv1_scale = Vector3(4, 4, 1) -- 4x tiling across 16-unit floor
+- StandardMaterial3D inline sub-resource replaced in ragdoll_physics.tscn
+
+### Key Technical Findings
+
+- **EXR normal maps do not import cleanly in Godot 4.6.3.** Poly Haven
+  ships EXR as the default normal map format. Godot's EXR importer
+  failed silently -- reimport returned an X. Fix: download PNG variant
+  from Poly Haven instead. PNG normal maps import cleanly every time.
+- **Invented UIDs in ext_resource entries cause load failures.** Claude
+  Code invented UID values when writing new ExtResource entries. Godot
+  resolves by UID first; a UID that does not exist in the registry causes
+  a missing dependency error even when the path is correct. Fix: omit
+  uid attribute entirely on new ExtResource entries -- Godot will resolve
+  by path and write the correct UID on next save.
+- **Scene Tab Collision Protocol is critical for texture swap work.**
+  Godot rewrote the .tscn from in-memory state multiple times during
+  this session, restoring stale EXR references. Always close the scene
+  tab before any Claude Code .tscn edit.
+- **Godot resource cache persists stale paths across editor sessions.**
+  Even after correcting the .tscn on disk, Godot loaded the EXR path
+  from its internal UID registry. Fix: delete the stale file from the
+  project entirely to force cache invalidation.
+
+### Arms_Bracer Decision
+- Male_Ranger_Arms_Bracer mesh is not present in the free tier of
+  Quaternius Modular Character Outfits Fantasy. Confirmed absent from
+  downloaded assets. Documented as known omission -- yellow mannequin
+  shows through chest/shoulder area. Will note in README.
+
+### Deferred to Session 17
+1. Environment -- castle courtyard CSG pass (low walls, directional
+   light tweak). Floor is done; walls would complete the courtyard read.
+2. README draft for GitHub publish.
+3. Repo cleanup -- tmp/ artifacts decision (skin_remap_design.md and
+   apply_skin_remap.gd are portfolio-quality, consider moving to docs/).
+4. GitHub publish.

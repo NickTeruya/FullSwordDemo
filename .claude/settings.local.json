@@ -76,7 +76,9 @@
       "Bash(curl -s \"https://raw.githubusercontent.com/godotengine/godot/master/scene/resources/skin.cpp\")",
       "Bash(curl -s \"https://raw.githubusercontent.com/godotengine/godot/master/scene/resources/3d/skin.cpp\" -o /tmp/skin.cpp)",
       "Bash(curl -s \"https://raw.githubusercontent.com/godotengine/godot/master/scene/resources/3d/skin.h\")",
-      "WebFetch(domain:gist.github.com)"
+      "WebFetch(domain:gist.github.com)",
+      "Bash(Remove-Item *)",
+      "PowerShell(Rename-Item *)"
     ]
   }
 }
