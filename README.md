@@ -124,3 +124,31 @@ docs/                — design documents and EditorScripts from the build proce
 ## Status
 
 Prototype. The physics moments are there. Everything else is deliberately deferred.
+
+---
+
+## Where This Goes Next
+
+Full Sword Demo v1 is a complete prototype. The combat loop works, the
+physics character animates and ragdolls, the environment is presentable,
+and the repository ships as a portfolio artifact demonstrating an
+agentic AI-assisted development workflow.
+
+The next phase of the project — v2 — starts fresh with an intentional
+architecture informed by everything v1 taught. Three planning documents
+in `docs/` capture the direction:
+
+- **[docs/REFERENCES.md](docs/REFERENCES.md)** — design north stars for
+  v2. Sandfire by Kmitt as the primary architectural reference, with
+  Celeste and Warframe as aspirational feel references.
+- **[docs/V2_ARCHITECTURE.md](docs/V2_ARCHITECTURE.md)** — the v2
+  architecture spec. CharacterBody3D player, animation-driven combat
+  with root motion, explicit two-layer state machine, cancel windows
+  and input buffering as first-class feel systems, and a minimal
+  roguelite run loop.
+- **[docs/WORKFLOW_REFLECTION.md](docs/WORKFLOW_REFLECTION.md)** —
+  a meta-reflection on the 18-session agentic workflow that produced
+  v1. The workflow is the bigger artifact; the game is the proof.
+
+v2 will live in a separate repository. This repository remains as the
+v1 prototype: working, playable, and documented.
